@@ -161,7 +161,7 @@ lemma dual (m : ℕ) (w : ℂ) :
   · rw [ite_eq_right h, Pi.single_eq_of_ne (Ne.symm h)]; simp
 
 lemma eigen {u : BoundarySpace} {σ : ℝ} (he : T.WeakMode σ u) (hu : (∫ s, u s ∂ds) = 0)
-    (hσ : 0 < σ) : ⟪u, T.X n z⟫ = π / (T.L * σ) * ⟪u, T.Y n z⟫ := by
+    (hσ : σ ≠ 0) : ⟪u, T.X n z⟫ = π / (T.L * σ) * ⟪u, T.Y n z⟫ := by
   have h := he.moment n
   have ha : (((n : ℝ) + 1)) • T.fm (fun s => u s * T.angles.turn s) (n + 1) =
       (T.L * σ) • T.fm u (n + 1) := by
@@ -176,6 +176,12 @@ lemma eigen {u : BoundarySpace} {σ : ℝ} (he : T.WeakMode σ u) (hu : (∫ s, 
   field_simp
   rw [sq_sqrt (by positivity)]
   linear_combination -hh
+
+lemma zero_flux {u : BoundarySpace} (he : T.WeakMode 0 u) : ⟪u,T.Y n z⟫ = 0 := by
+  have h : T.fm (fun s => u s * T.angles.turn s) (n + 1) = 0 := by
+    apply mul_left_cancel₀ (show (n:ℂ) + 1 ≠ 0 by exact_mod_cast Nat.succ_ne_zero n)
+    simpa [fm, mul_assoc] using he.moment n
+  rw [T.Y_inner, h, inner_zero_right, mul_zero]
 
 theorem Y_total (u : BoundarySpace) (hu : (∫ s, u s ∂ds) = 0)
     (h : ∀ k w, ⟪u, T.Y k w⟫ = 0) : u = 0 := by

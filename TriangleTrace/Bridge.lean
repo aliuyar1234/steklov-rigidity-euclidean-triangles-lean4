@@ -59,7 +59,7 @@ private lemma finite_eigen {x : BoundarySpace} {d : ℝ}
   | add _ _ h k => rw [map_add, map_add, inner_add_right, inner_add_right, h, k, mul_add]
   | single i a =>
     simp only [fluxes, traces, Finsupp.linearCombination_single, real_inner_smul_right,
-      T.eigen _ _ he hx hd]
+      T.eigen _ _ he hx hd.ne']
     ring
 
 private lemma bounded (hp : 0 < σ 1) (hm : Monotone σ) (he : ∀ᵐ s ∂ds, e 0 s = 1)
@@ -120,25 +120,46 @@ private lemma operators (hp : 0 < σ 1) (hm : Monotone σ) (he : ∀ᵐ s ∂ds,
     inner_one he, T.X_zero]
   exact (inner_zero_right z).symm
 
-theorem Spectrum.harmonic (hs : T.Spectrum σ) : SteklovSpectrum T.angles.circlePoint T.L σ := by
-  obtain ⟨h₀, hp, hm, e, he, hw⟩ := hs
-  obtain ⟨S, hS, hC, hY⟩ := operators hp hm he hw
-  refine ⟨h₀, hp, hm, S, e, fun n z => ?_, he, fun j => ?_⟩
-  · rw [hS]; exact T.X_ae n z
-  have hσ : 0 < σ (j + 1) := hp.trans_le (hm (by omega))
-  have hpos := T.pos
-  let d := T.L * σ (j + 1)
-  have hd : 0 < d := mul_pos hpos hσ
-  let u := (d / π) • adjoint S (e (j + 1))
-  have hu (v : Harmonics) : π * ⟪u, v⟫ = d * ⟪e (j + 1), S v⟫ := by
+variable {r t : ℝ} {x y : BoundarySpace}
+
+lemma WeakMode.mean_zero (hx : T.WeakMode r x) (hr : r ≠ 0) : (∫ s, x s ∂ds) = 0 := by
+  have h := hx.green (f := fun _ => 1) (fun _ _ => analyticAt_const)
+  simpa [integral_complex_ofReal,hr] using h.symm
+
+private lemma lift_mode {S : Harmonics →L[ℝ] BoundarySpace} {c : BoundarySpace}
+    (he : ∀ᵐ s ∂ds, c s = 1) (hS : ∀ n z, S (lp.single 2 n z) = T.X n z)
+    (hC : adjoint S c = 0) (hY : ∀ n z, adjoint S (T.Y n z) = lp.single 2 n z)
+    (hx : T.WeakMode r x) (hr : r ≠ 0) :
+    ∃ u : Harmonics, S u = x ∧ ∀ v, π * ⟪u, v⟫ = T.L * r * ⟪x, S v⟫ := by
+  let d := T.L * r
+  have hd : d ≠ 0 := mul_ne_zero T.pos.ne' hr
+  let u := (d / π) • adjoint S x
+  have hu (v : Harmonics) : π * ⟪u, v⟫ = d * ⟪x, S v⟫ := by
     rw [show u = _ from rfl, real_inner_smul_left, adjoint_inner_left,
       ← mul_assoc, mul_div_cancel₀ _ pi_ne_zero]
   refine ⟨u, sub_eq_zero.mp (T.Y_total _ ?_ (fun n z => ?_)), hu⟩
   · rw [← inner_one he, inner_sub_left, ← adjoint_inner_right, hC, inner_zero_right,
-      inner_one he, basis_mean he, sub_self]
+      inner_one he, hx.mean_zero hr, sub_self]
   · apply mul_left_cancel₀ pi_ne_zero
     rw [inner_sub_left, mul_sub, ← adjoint_inner_right, hY, hu, hS,
-      T.eigen _ _ (hw j) (basis_mean he j) hσ, ← mul_assoc d,
-      show d * (π / (T.L * σ (j + 1))) = π from mul_div_cancel₀ _ hd.ne', sub_self, mul_zero]
+      T.eigen _ _ hx (hx.mean_zero hr) hr, ← mul_assoc d,
+      show d * (π / (T.L * r)) = π from mul_div_cancel₀ _ hd, sub_self, mul_zero]
+
+theorem Spectrum.nonzero_orthogonal (hs : T.Spectrum σ) (hx : T.WeakMode r x)
+    (hy : T.WeakMode t y) (hr : r ≠ 0) (ht : t ≠ 0) (hne : r ≠ t) : ⟪x,y⟫ = 0 := by
+  obtain ⟨-, hp, hm, e, he, hw⟩ := hs
+  obtain ⟨S, hS, hC, hY⟩ := operators hp hm he hw
+  obtain ⟨u,hu,hu'⟩ := lift_mode he hS hC hY hx hr
+  obtain ⟨v,hv,hv'⟩ := lift_mode he hS hC hY hy ht
+  have h := congrArg (π * ·) (real_inner_comm v u)
+  rw [hu' v, hv' u, hu, hv, real_inner_comm x y, mul_assoc, mul_assoc] at h
+  exact (mul_eq_mul_right_iff.mp (mul_left_cancel₀ T.pos.ne' h)).resolve_left hne
+
+theorem Spectrum.harmonic (hs : T.Spectrum σ) : SteklovSpectrum T.angles.circlePoint T.L σ := by
+  obtain ⟨h₀, hp, hm, e, he, hw⟩ := hs
+  obtain ⟨S, hS, hC, hY⟩ := operators hp hm he hw
+  refine ⟨h₀, hp, hm, S, e, fun n z => ?_, he, fun j =>
+    lift_mode he hS hC hY (hw j) (hp.trans_le (hm (by omega))).ne'⟩
+  rw [hS]; exact T.X_ae n z
 
 end TriangleTrace.Triangle

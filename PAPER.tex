@@ -32,7 +32,7 @@
 \small Independent Researcher, Austria\\
 \small \href{https://orcid.org/0009-0005-7490-8446}{ORCID 0009-0005-7490-8446}
 \quad $\cdot$ \quad \href{https://aliuyar.dev/math/steklov-rigidity-euclidean-triangles/}{aliuyar.dev}}
-\date{20 December 2026}
+\date{20 December 2026 \quad $\cdot$ \quad Version 2.0}
 
 \begin{document}
 \maketitle
@@ -54,8 +54,8 @@ eigenfunctions and keeping track of multiplicities.
 
 {\small\noindent\textbf{MSC 2020.} 35P05, 35R30, 30C20. \quad
 \textbf{Keywords.} Steklov spectrum, triangle, relative trace.\par
-\noindent\textbf{Preprint and Lean sources.} \href{https://doi.org/10.5281/zenodo.25438628}{doi:\nolinkurl{10.5281/zenodo.25438628}} \quad $\cdot$ \quad \href{https://github.com/aliuyar1234/steklov-rigidity-euclidean-triangles-lean4}{Lean sources and verification}.\par
-\noindent\textbf{Status.} Lean 4.37.0 checks the implication from equality of the full weak Steklov spectra to congruence, including recovery of the perimeter and characteristic polynomial; Section~\ref{sec:formal} specifies the exact verification scope. Independent human peer review is pending.\par}
+\noindent\textbf{Preprint and Lean sources.} \href{https://doi.org/10.5281/zenodo.25440414}{doi:\nolinkurl{10.5281/zenodo.25440414}} (supersedes \href{https://doi.org/10.5281/zenodo.25438628}{v1.0}) \quad $\cdot$ \quad \href{https://github.com/aliuyar1234/steklov-rigidity-euclidean-triangles-lean4}{Lean sources and verification}.\par
+\noindent\textbf{Status.} Version 2.0 verifies Euclidean congruence unconditionally in Lean 4.37.0 from equality of the $H^1$ Steklov eigenspace dimensions alone (88 files, 12,373 lines, standard axioms only), constructing the boundary eigenbases and deriving both spectral invariants inside Lean (Section~\ref{sec:formal}). Independent human peer review is pending.\par}
 
 \section{Two invariants suffice}
 
@@ -685,19 +685,119 @@ $\Zrel(T_{1/9,1/21,53/63})<\Zrel(T_{1/7,1/63,53/63})$ for the pair of
 \cite[Example 3.6]{klpps}. This proves the spectral distinction for which
 \cite[Remark 3.9]{klpps} reports numerical evidence in that example.
 
-\section{Scope of the Lean verification}\label{sec:formal}
-The theorem \texttt{TriangleTrace.spectral\_rigidity} takes two noncollinear
+\section{From Sobolev multiplicities to congruence in Lean}\label{sec:formal}
+The theorem \texttt{TriangleTrace.variational\_rigidity} takes two noncollinear
 triples $T,U$ in the Euclidean plane $\mathbb C$. The vertices are ordered
 counterclockwise; \texttt{orient} shows that this costs no generality.
-Its only hypotheses are \texttt{T.Spectrum}~$\sigma$ and
-\texttt{U.Spectrum}~$\sigma$ for the same sequence $\sigma$. It concludes
-that a real affine isometry of the plane maps the interior of one convex
-hull onto the other. \texttt{Triangle.Spectrum} lists
-$\sigma_0=0<\sigma_1\le\cdots$ with an orthonormal basis of real boundary
-traces, starting with $1$, in $L^2$ for arclength divided by the perimeter.
-The two bases need not agree.
+Write $m_T(r)$ for the real dimension of the space of all $H^1$ solutions
+at $r$, including the zero vector. The sole hypothesis is
+$m_T(r)=m_U(r)$ for every $r\in\R$. The conclusion is a real affine
+isometry of the plane mapping the interior of one convex hull onto the
+other. Real multiplicities suffice: taking real and imaginary parts shows
+that complex solutions form the complexification of the real space.
 
-\paragraph{Cartesian formulation.}
+\subsection{The Sobolev space and its trace}
+Use the original perimeter $L$ and write $B$ for the real boundary $L^2$
+space in arclength divided by $L$. The path in \texttt{Triangle.path}
+traverses all three sides once at speed $L$ on $(0,1)$. Thus
+$L\langle e,f\rangle_B$ integrates $ef$ for ordinary arclength.
+The space \texttt{Triangle.H1} is the closure of
+\[
+ (u,u_x+\ii u_y,u|_{\partial T})\quad\text{in}\quad
+ L^2(T;\R)\times L^2(T;\mathbb C)\times B
+\]
+for $u$ of class $C^1$ near the closed triangle. The area measure is
+ordinary Lebesgue measure. Denote the three coordinates by $(u,v,e)$.
+
+Let $p,q,r$ be the vertices, $D=\det(q-p,r-p)>0$, and
+$X(z)=3z-(p+q+r)$, with $|X|\le C$ on the closed triangle. On a side of
+length $\ell$ and outward unit normal $\nu$, $X\cdot\nu=D/\ell$.
+Lean proves the divergence formula by integrating along the two coordinate
+directions of a reference simplex and applying the affine change of
+variables. Applied to $u^2X$, it gives the boundary integral of
+$u^2X\cdot\nu$ as the area integral of $6u^2+2u X\cdot\nabla u$.
+Bounding the cross term in both directions and passing to the closure
+gives, for every $\delta>0$,
+\begin{equation}\label{eq:estimates}
+ \begin{split}
+ D\|e\|_B^2&\le (6+C^2/\delta)\|u\|_2^2+\delta\|v\|_2^2,\\
+ 5\|u\|_2^2&\le C^2\|v\|_2^2+LC\|e\|_B^2 .
+ \end{split}
+\end{equation}
+The first estimate makes the projection to $(u,v)$ injective with closed
+range and gives continuity of the trace in the usual $H^1$ norm.
+
+In fact \texttt{sobolev\_iff} identifies this range with precisely the pairs
+satisfying $\int_T f v=-\int_T u(f_x+\ii f_y)$ for every real
+$f\in C_c^\infty(T)$. Integration by parts and passage to the closure
+give necessity. Conversely, fix $z_0\in T$, let $H_t x=(1-t)x+tz_0$,
+and take a smooth nonnegative bump $b_t$ of integral one supported in a
+ball about zero of radius tending to zero. Choose the radius so small that
+the translated balls about $H_t x$ lie inside $T$ for all $x\in\bar T$.
+The averages
+\[
+ M_t u(x)=\int_T b_t(H_t x-y)u(y)\dd y
+\]
+have row mass one and column mass at most $(1-t)^{-2}\le4$ for
+$0<t<1/2$. Thus $\|M_t\|_{2\to2}\le2$ by Cauchy--Schwarz and Fubini.
+They converge strongly to the identity, first on bounded continuous
+functions by dominated convergence and then by density. Testing against
+the bump gives $\nabla M_t u=(1-t)M_t v$ in complex notation. Hence
+$(u,v)$ is in the closed range. The same approximants for any two lifts
+of $u$ imply uniqueness of $v$ and then of $e$ (\texttt{value\_injective}).
+We can therefore write $v=\nabla u$ and $e=\gamma u$.
+
+\subsection{Construction of the boundary eigenbasis}
+For a convex cell $A\subset T$ of positive area and diameter at most $d$,
+\[
+ \int_A u^2\le 2d^2\int_A |\nabla u|^2+\frac{1}{|A|}\left(\int_A u\right)^2.
+\]
+Indeed, for smooth $u$ integrate from $x$ to $(x+y)/2$ along
+$(1-t/2)x+(t/2)y$ for $0\le t\le1$. The speed is at most $d/2$ and the
+Jacobian in $x$ at least $1/4$. Cauchy--Schwarz and integration in $x$
+give $\int_A |u(x)-u((x+y)/2)|^2\dd x\le d^2\int_A|\nabla u|^2$.
+Integrate in $y$ and use the two half-segments to bound the integral of
+$(u(x)-u(y))^2$ on $A^2$. The result passes to $H^1$ by density.
+Subdivide in both coordinates. The cell means approximate the $H^1$ unit
+ball uniformly in area $L^2$ as $d\downarrow0$, proving precompactness.
+Apply the first estimate in \eqref{eq:estimates} to differences, choosing
+$\delta$ small first. This proves compactness of $\gamma$.
+Its range is dense in $B$: a real vector orthogonal to the traces of
+$C^1$ functions annihilates all powers of $g$ by inward dilation of the
+inverse disk map. Fourier uniqueness on the circle, applied to the
+pushforward of this vector times normalized arclength, gives zero.
+
+By the second estimate in \eqref{eq:estimates}, the gradient and trace
+together define an equivalent Hilbert norm. For $x\in B$ solve by Riesz
+representation for $Sx\in H^1$:
+\[
+ \langle\nabla Sx,\nabla w\rangle+\langle\gamma Sx,\gamma w\rangle_B
+ =\langle x,\gamma w\rangle_B\qquad(w\in H^1).
+\]
+Then $K=\gamma S$ is compact and symmetric, and injective by density of
+the traces. For each real $r$, \texttt{variational} and \texttt{modes}
+are respectively
+\[
+ E_r=\{u:\langle\nabla u,\nabla w\rangle=Lr\langle\gamma u,\gamma w\rangle_B
+ \text{ for every } w\in H^1\},\qquad B_r=\gamma E_r.
+\]
+The trace is injective on $E_r$ by testing with $w=u$. The Robin equation
+above gives $x\in B_r$ exactly when $(1+Lr)Kx=x$, with corresponding
+solution $u=(1+Lr)Sx$. Hence $\dim B_r=\dim E_r=m_T(r)$ is finite,
+including when $1+Lr=0$, and only $r\ge0$ can contribute. The compact
+spectral theorem makes the $B_r$ together total in $B$. Also $B_0$
+consists of the constants, by the cell inequality on $T$ itself, or by
+the zero-frequency moment argument below.
+
+Choose an orthonormal basis of each $B_r$, starting with $1$ at zero.
+The resulting basis of $B$ is infinite. Only finitely many basis indices
+lie below any fixed spectral bound, since their unit vectors are $K$-images
+of a bounded set and distinct ones have distance $\sqrt2$. Thus we can
+list the pairs $(r,j)$ with $0\le j<m_T(r)$ in nondecreasing order of
+$r$. The list depends only on the multiplicities. No choice of boundary
+vectors is shared between triangles.
+
+\subsection{Cartesian tests and the exact meaning of the spectral list}
 In \texttt{Triangle.WeakMode}, $u\in L^2(T;\R)$, $v\in L^2(T;\mathbb C)$
 and $e$ is a real boundary vector. Identify the outward normal with a
 complex number $\nu$. For every complex $C^1$ test $f$ near the closed
@@ -706,33 +806,14 @@ triangle, require
  \int_T \bigl(vf+u(f_x+\ii f_y)\bigr)=\int_{\partial T} e f\nu\dd s,\quad
  \int_T \bigl((\Re v) f_x+(\Im v) f_y\bigr)=\sigma\int_{\partial T}e f\dd s .
 \]
-The boundary path traverses all three sides at speed $L$ as its parameter
-runs from $0$ to $1$. Both boundary integrals include the factor $L$ in
-that parameter, so $\dd s$ here is ordinary arclength.
+Here $\dd s$ denotes ordinary arclength. For $u\in E_\sigma$ take
+$v=\nabla u$, $e=\gamma u$. The first identity follows by integration by
+parts and density. Testing with the real and imaginary parts of $f$ gives
+the second. The predicate \texttt{Triangle.Spectrum} asks for
+$0=\sigma_0<\sigma_1\le\cdots$ and an orthonormal basis of $B$ starting
+with $1$ whose positive slots satisfy these identities. The preceding
+construction proves \texttt{exists\_spectrum} for every triangle.
 
-\paragraph{Identification with the usual spectrum.}
-This paragraph and the general Sobolev existence argument in
-Section~\ref{sec:weak} are outside Lean. The usual Steklov problem has real
-coefficients, so the complex eigenspaces are the complexifications of the
-real ones, with the same multiplicities. Given the usual spectral list,
-choose the complete orthonormal basis of real traces from that section,
-renormalizing for arclength divided by $L$. Set
-$v=u_x+\ii u_y$. Integration by parts for smooth approximants, followed
-by $H^1$ convergence and trace continuity, gives the first identity.
-Testing the weak equation with the real and imaginary parts of $f$ gives
-the second. This supplies both inputs of the formal theorem.
-
-Conversely, testing the first identity with real compactly supported
-smooth functions identifies the two components of $v$ as weak derivatives,
-so $u\in H^1(T)$. Subtracting its integration-by-parts identity shows that
-$e$ is the trace: one can prescribe arbitrary smooth tests compactly
-supported on each open side, where $\nu$ is constant and nonzero.
-The second identity extends to all $H^1$ tests by density and trace
-continuity on a Lipschitz domain. Symmetry makes traces at distinct
-eigenvalues orthogonal. The trace is injective on each eigenspace, so a
-complete orthonormal boundary basis omits no eigenvalue or multiplicity.
-
-\paragraph{A direct bridge in Lean.}
 The proof of \texttt{Triangle.Spectrum.harmonic} bypasses the expansion of
 an arbitrary harmonic Sobolev function. Lean constructs the primitive
 in \eqref{eq:sc}, proves injectivity and identifies the image with the
@@ -761,7 +842,20 @@ The extension $R$ of $X$ satisfies $R^*Yb=b$, hence
 $RR^*e_j=\mu_j e_j$ by density. This yields the required trace operator
 and harmonic vectors without assuming either.
 
-\paragraph{The two spectral invariants in Lean.}
+Conversely, the Cartesian tests give exactly $B_\sigma$ as possible traces
+(\texttt{weak\_iff\_mem}). At zero the moment equation annihilates all
+$Y$ waves, leaving only constants. For $\sigma\ne0$, testing with $1$
+gives mean zero. Using the basis already constructed, the same duality
+argument gives $RR^*e=\pi e/(L\sigma)$ for any such trace $e$. It is
+orthogonal to every $B_r$ with $r\ne\sigma$, so completeness puts it in
+$B_\sigma$. Thus in any basis satisfying \texttt{Spectrum} the vectors
+at each $r$ form a basis of $B_r$. Lean proves \texttt{spectrum\_iff}:
+\texttt{Spectrum} holds exactly for a nondecreasing enumeration of the
+multiplicities. In particular \texttt{common\_spectrum} supplies the two
+inputs of \texttt{spectral\_rigidity} from the sole hypothesis of
+\texttt{variational\_rigidity}.
+
+\subsection{The two spectral invariants in Lean}
 The theorem \texttt{Triangle.Spectrum.trace} proves \eqref{eq:two} for
 arbitrary spectra, with no polynomial hypothesis. In particular,
 the log kernel, existence of the ordered limit and its value are all

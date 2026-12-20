@@ -57,7 +57,7 @@ lemma along_cont (i) : Continuous (T.alongRay i) := by
 lemma along_mem {i s} (hs : s ∈ T.arc i) : T.alongRay i s ∈ Ioo 0 (T.len i) := by
   rw [← T.arc_length,alongRay]; split_ifs <;> constructor <;> linarith [hs.1,hs.2]
 
-lemma along_integral (i) (g : ℝ → ℝ) :
+lemma along_integral {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] (i) (g : ℝ → E) :
     (∫ s in T.arc i, g (T.alongRay i s)) = ∫ x in (0:ℝ)..T.len i, g x := by
   rw [arc, ← integral_Ioc_eq_integral_Ioo, ← intervalIntegral.integral_of_le (T.lo_hi i).le]
   unfold alongRay; split_ifs

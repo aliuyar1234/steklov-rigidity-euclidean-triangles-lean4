@@ -32,7 +32,7 @@ lemma normal_meas : Measurable T.normal := by
     (Measurable.piecewise measurableSet_Iio measurable_const measurable_const)
   unfold normal; fun_prop
 
-private lemma path_cont : ContinuousOn T.path (Ioo 0 1) := by
+lemma path_cont : ContinuousOn T.path (Ioo 0 1) := by
   refine ContinuousOn.congr (f := fun s => T.chart (T.angles.point s)) ?_ ?_
   · exact fun s hs => (T.chart_cont.continuousAt.comp
       (Complex.continuous_ofReal.continuousAt.comp (T.angles.point_cont hs))).continuousWithinAt
@@ -47,14 +47,14 @@ private lemma regular : ∀ᵐ s ∂ds, ∃ x : ℝ, x ≠ 0 ∧ x ≠ 1 ∧ pos
   · rwa [h, T.cut₀, eq_comm] at he
   · rwa [h, T.cut₁, eq_comm] at he
 
-private def shrink (t : ℝ) (z : ℂ) := (t : ℂ) * T.chart I + ((1 - t : ℝ) : ℂ) * z
+def shrink (t : ℝ) (z : ℂ) := (t : ℂ) * T.chart I + ((1 - t : ℝ) : ℂ) * z
 
-private lemma inside (ht : t ∈ Ioo (0 : ℝ) 1) (hz : z ∈ T.hull) : T.shrink t z ∈ T.domain := by
+lemma inside (ht : t ∈ Ioo (0 : ℝ) 1) (hz : z ∈ T.hull) : T.shrink t z ∈ T.domain := by
   have hh := T.hull_convex.combo_interior_self_mem_interior (T.chart_mem (z := I) (by simp [upper]))
     hz ht.1 (sub_nonneg.mpr ht.2.le) (add_sub_cancel ..)
   simpa only [Complex.real_smul, shrink, domain] using hh
 
-private lemma shrink_limit (z : ℂ) : Tendsto (fun t => T.shrink t z) (𝓝[>] 0) (𝓝 z) := by
+lemma shrink_limit (z : ℂ) : Tendsto (fun t => T.shrink t z) (𝓝[>] 0) (𝓝 z) := by
   have h : Continuous (fun t => T.shrink t z) := by unfold shrink; fun_prop
   simpa [shrink] using (h.continuousWithinAt (x := 0) (s := Ioi 0)).tendsto
 
@@ -151,19 +151,17 @@ private lemma paired (e : BoundarySpace) {U : ℝ → ℝ → ℂ} {f : ℝ → 
 
 variable {T} {σ : ℝ} {e : BoundarySpace}
 
-theorem WeakMode.moment (he : T.WeakMode σ e) (n : ℕ) :
-    ((n : ℂ) + 1) * (∫ s, (e s : ℂ) * (T.angles.turn s * T.angles.circlePoint s ^ (n + 1)) ∂ds) =
-    T.L * (σ : ℂ) * ∫ s, (e s : ℂ) * T.angles.circlePoint s ^ (n + 1) ∂ds := by
-  have meas {f : ℂ → ℂ} (hf : ∀ z ∈ T.hull, AnalyticAt ℂ f z) :
-      AEStronglyMeasurable (fun s => f (T.path s)) ds := by
-    apply ContinuousOn.aestronglyMeasurable _ measurableSet_Ioo
-    intro s hs
-    exact (hf _ (T.path_boundary (Ioo_subset_Icc_self hs)).1).continuousAt.comp_continuousWithinAt
-      (T.path_cont s hs)
-  have hl := paired e (U := fun t s => deriv (T.test n t) (T.path s) * T.normal s)
-    (fun t ht => (meas (fun z hz => (T.test_analytic n ht z hz).deriv)).mul
-      T.normal_meas.aestronglyMeasurable) (fun _ => T.normal_test_bound n) (T.normal_test_limit n)
-  have hr := paired e (U := fun t s => T.test n t (T.path s)) (C := 1)
+private lemma meas {f : ℂ → ℂ} (hf : ∀ z ∈ T.hull, AnalyticAt ℂ f z) :
+    AEStronglyMeasurable (fun s => f (T.path s)) ds := by
+  apply ContinuousOn.aestronglyMeasurable _ measurableSet_Ioo
+  intro s hs
+  exact (hf _ (T.path_boundary (Ioo_subset_Icc_self hs)).1).continuousAt.comp_continuousWithinAt
+    (T.path_cont s hs)
+
+private lemma test_limit (T : Triangle) (e : BoundarySpace) (n : ℕ) :
+    Tendsto (fun t => ∫ s, (e s : ℂ) * T.test n t (T.path s) ∂ds) (𝓝[>] 0)
+      (𝓝 (∫ s, (e s : ℂ) * T.angles.circlePoint s ^ (n + 1) ∂ds)) :=
+  paired e (U := fun t s => T.test n t (T.path s)) (C := 1)
     (f := fun s => T.angles.circlePoint s ^ (n + 1))
     (fun t ht => meas (T.test_analytic n ht)) (by
       intro t ht
@@ -175,6 +173,22 @@ theorem WeakMode.moment (he : T.WeakMode σ e) (n : ℕ) :
       obtain ⟨x, -, -, rfl⟩ := hs
       rw [T.path_chart, Angles.circlePoint, T.angles.point_pos]
       exact (T.G_limit (T.shrink_limit _) (T.inner_limit x)).pow _)
+
+lemma powers_of_annihilate
+    (h : ∀ f : ℂ → ℂ, (∀ z ∈ T.hull, AnalyticAt ℂ f z) → (∫ s, (e s : ℂ) * f (T.path s) ∂ds) = 0)
+    (n : ℕ) : (∫ s, (e s : ℂ) * T.angles.circlePoint s ^ n ∂ds) = 0 := by
+  cases n with
+  | zero => simpa using h (fun _ => 1) (by intros; fun_prop)
+  | succ n => exact tendsto_nhds_unique ((T.test_limit e n).congr'
+      (small.mono fun t ht => h _ (T.test_analytic n ht))) tendsto_const_nhds
+
+theorem WeakMode.moment (he : T.WeakMode σ e) (n : ℕ) :
+    ((n : ℂ) + 1) * (∫ s, (e s : ℂ) * (T.angles.turn s * T.angles.circlePoint s ^ (n + 1)) ∂ds) =
+    T.L * (σ : ℂ) * ∫ s, (e s : ℂ) * T.angles.circlePoint s ^ (n + 1) ∂ds := by
+  have hl := paired e (U := fun t s => deriv (T.test n t) (T.path s) * T.normal s)
+    (fun t ht => (meas (fun z hz => (T.test_analytic n ht z hz).deriv)).mul
+      T.normal_meas.aestronglyMeasurable) (fun _ => T.normal_test_bound n) (T.normal_test_limit n)
+  have hr := T.test_limit e n
   have hh := tendsto_nhds_unique (hl.congr' (small.mono fun t ht => he.green
     (T.test_analytic n ht))) (hr.const_mul (σ : ℂ))
   simp only [mul_left_comm _ (((n : ℂ) + 1) / T.L), integral_const_mul] at hh

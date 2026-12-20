@@ -44,10 +44,36 @@ set_option pp.funBinderTypes true
 #print Triangle.path
 #print Triangle.tangent
 #print Triangle.normal
+
+#print Triangle.area
+#print Triangle.Regular
+#print Triangle.grad
+#print Triangle.Fields
+#print Triangle.smooth
+#print Triangle.H1
+#print Triangle.gradient
+#print Triangle.tr
+#print Triangle.HasWeakGradient
+#check Triangle.sobolev_iff
+#check Triangle.value_injective
+#print Triangle.variational
+#print Triangle.multiplicity
+#check Triangle.finite_variational
+#check Triangle.zero_simple
+#check variational_rigidity
+
 #print Triangle.dx
 #print Triangle.dy
 #print Triangle.WeakMode
+#print Triangle.modes
+#check Triangle.weak_iff_mem
+#print Entries
+#print Enumerates
 #print Triangle.Spectrum
+#check Triangle.eigenbasis
+#check Triangle.exists_spectrum
+#check Triangle.spectrum_iff
+#check Triangle.common_spectrum
 #check spectral_rigidity
 
 #print fraction
@@ -77,6 +103,27 @@ set_option pp.funBinderTypes true
 #print axioms orient
 #print axioms Triangle.chart_inj
 #print axioms Triangle.chart_image
+#print axioms Triangle.gauss
+#print axioms Triangle.ibp
+#print axioms Triangle.estimates
+#print axioms Triangle.mollify_limit
+#print axioms Triangle.sobolev_iff
+#print axioms Triangle.value_injective
+#print axioms Triangle.variational_weak
+#print axioms Triangle.tr_total
+#print axioms Triangle.cell_estimate
+#print axioms Triangle.compact_trace
+#print axioms Triangle.robin
+#print axioms Triangle.traceEquiv
+#print axioms Triangle.finite_variational
+#print axioms Triangle.modes_total
+#print axioms Triangle.zero_simple
+#print axioms Triangle.finite_sublevel
+#print axioms Triangle.eigenbasis
+#print axioms Triangle.exists_spectrum
+#print axioms Triangle.weak_iff_mem
+#print axioms Triangle.spectrum_iff
+#print axioms Triangle.common_spectrum
 #print axioms Triangle.WeakMode.moment
 #print axioms Triangle.Y_total
 #print axioms Triangle.Spectrum.harmonic
@@ -99,3 +146,4 @@ set_option pp.funBinderTypes true
 #print axioms WaveSum.inverse
 #print axioms Triangle.Spectrum.characteristic_eq
 #print axioms spectral_rigidity
+#print axioms variational_rigidity

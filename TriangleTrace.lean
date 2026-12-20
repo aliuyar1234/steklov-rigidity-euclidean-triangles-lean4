@@ -6,10 +6,12 @@ public import TriangleTrace.Chart
 public import TriangleTrace.Comparison
 public import TriangleTrace.Inverse
 public import TriangleTrace.Clusters
+public import TriangleTrace.Identification
+public import TriangleTrace.WeakGradient
 
-/-! The Cartesian weak spectrum determines the relative trace, perimeter
-and characteristic polynomial. Together these determine the open triangle
-up to a Euclidean isometry, including reflections. -/
+/-! The dimensions of the H¹ Steklov eigenspaces determine the entire weak
+spectrum. The relative trace, perimeter and characteristic polynomial then
+determine the open triangle up to a Euclidean isometry, including reflections. -/
 
 @[expose] public section
 noncomputable section
@@ -121,5 +123,12 @@ theorem spectral_rigidity (spec : T.Spectrum σ) (spec' : U.Spectrum σ) :
   simp only [hL, sub_self, Finset.sum_const_zero] at ht
   exact triangle_rigidity T.nondeg U.nondeg hL (spec.characteristic_eq spec')
     (sub_eq_zero.mp (tendsto_nhds_unique ht tendsto_const_nhds))
+
+/-- Steklov rigidity in the variational formulation. The sole hypothesis
+compares the dimensions of the two H¹ solution spaces at every real value. -/
+theorem variational_rigidity (h : ∀ r : ℝ, T.multiplicity r = U.multiplicity r) :
+    ∃ F : Plane ≃ᵃⁱ[ℝ] Plane, F '' T.domain = U.domain := by
+  obtain ⟨_,hT,hU⟩ := Triangle.common_spectrum h
+  exact spectral_rigidity hT hU
 
 end TriangleTrace
