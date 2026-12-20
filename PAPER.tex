@@ -1,0 +1,827 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,letterpaper]{geometry}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor}
+\definecolor{ink}{RGB}{19,67,103}
+\usepackage[colorlinks=true,urlcolor=ink,citecolor=ink,linkcolor=ink,
+  pdftitle={The Steklov spectrum determines a Euclidean triangle},
+  pdfauthor={Ali Uyar}]{hyperref}
+\usepackage{bookmark}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi:#1}}
+\emergencystretch=2em
+\raggedbottom
+\clubpenalty=8000
+\widowpenalty=8000
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\DeclareMathOperator{\Tr}{Tr}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\ii}{\mathrm i}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\cyc}{\mathrm{cyc}}
+\newcommand{\Score}{\mathcal S}
+\newcommand{\Zrel}{\mathcal Z}
+
+\title{\textbf{The Steklov spectrum determines a Euclidean triangle}\\[4pt]
+\large A relative trace and the exceptional angle families}
+\author{Ali Uyar\\
+\small Independent Researcher, Austria\\
+\small \href{https://orcid.org/0009-0005-7490-8446}{ORCID 0009-0005-7490-8446}
+\quad $\cdot$ \quad \href{https://aliuyar.dev/math/steklov-rigidity-euclidean-triangles/}{aliuyar.dev}}
+\date{20 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We prove that two nondegenerate Euclidean triangles with the same unweighted
+Steklov spectrum, including multiplicities, are congruent. The characteristic
+polynomial of Krymski, Levitin, Parnovski, Polterovich and Sher can coincide
+for arbitrarily many noncongruent triangles. We supplement it with the sum
+of the differences of reciprocal positive eigenvalues relative to a disk of
+the same perimeter. We justify this trace at the vertices, evaluate it in
+terms of the angles using a two-variable Selberg integral and a contour
+identity, and prove that it strictly increases when two angles spread apart
+at fixed sum. This separates all triangles left indistinguishable by the
+polynomial. We also give a direct proof that isospectral triangles have
+the same characteristic polynomial, using boundary transforms of actual
+eigenfunctions and keeping track of multiplicities.
+\end{abstract}
+
+{\small\noindent\textbf{MSC 2020.} 35P05, 35R30, 30C20. \quad
+\textbf{Keywords.} Steklov spectrum, triangle, relative trace.\par
+\noindent\textbf{Preprint and Lean sources.} \href{https://doi.org/10.5281/zenodo.25438628}{doi:\nolinkurl{10.5281/zenodo.25438628}} \quad $\cdot$ \quad \href{https://github.com/aliuyar1234/steklov-rigidity-euclidean-triangles-lean4}{Lean sources and verification}.\par
+\noindent\textbf{Status.} Lean 4.37.0 checks the implication from equality of the full weak Steklov spectra to congruence, including recovery of the perimeter and characteristic polynomial; Section~\ref{sec:formal} specifies the exact verification scope. Independent human peer review is pending.\par}
+
+\section{Two invariants suffice}
+
+For a bounded connected Lipschitz domain $T\subset\R^2$ we use the weak
+Steklov problem
+\[
+ \int_T \nabla u\cdot\nabla v = \sigma\int_{\partial T} u v\dd s
+ \qquad (v\in H^1(T)),\qquad 0\ne u\in H^1(T),
+\]
+where the right side uses traces and arclength on the entire boundary.
+Write $0=\sigma_0<\sigma_1\le\sigma_2\le\cdots$, counting multiplicities.
+
+\begin{theorem}\label{thm:main}
+If two nondegenerate Euclidean triangles have the same Steklov spectrum,
+some Euclidean isometry takes one onto the other. Reflections are allowed.
+\end{theorem}
+
+Dryden, Gordon, Moreno, Rowlett and Villegas-Blas~\cite[\S1.1.1, Theorem 3.2,
+Example 3.3 and Remark 3.6]{dryden} prove finiteness and generic uniqueness.
+They show why even distinguishing isosceles from scalene triangles can
+require information beyond the characteristic polynomial. We use their
+description of that polynomial and give the details of the angle recovery
+below, including the cases where some coefficients vanish.
+
+By \cite[Theorem 1.16]{klpps}, or \cite[Theorem 2.4]{dryden}, the spectrum
+determines the characteristic trigonometric polynomial. This reconstruction
+holds for curvilinear polygons with angles in $(0,\pi)$, with no admissibility
+condition on the angles or lengths. Appendix~\ref{sec:direct} gives an
+alternative derivation for triangles. For a triangle of perimeter $L$ the
+leading term is $\cos(Lt)$; all other frequencies are strictly smaller, so
+we hear $L$ by linear independence of distinct nonnegative cosine frequencies.
+Dilating by $1/L$ multiplies the spectrum by $L$. Henceforth we work at
+perimeter one, writing $P(t)$ for the normalized polynomial; the polynomial
+at the original scale is $P(Lt)$.
+
+Write the interior angles as $\pi a,\pi b,\pi c$, so that $a,b,c>0$ and
+$a+b+c=1$. Throughout, sums and indices over $a,b,c$ count the three
+\emph{positions}, including repetitions. Put
+\[
+ H=\sin(\pi a)+\sin(\pi b)+\sin(\pi c),\qquad
+ m_x=\frac{\sin(\pi x)}{H},\qquad
+ C_x=\cos\frac{\pi}{2x},\qquad S_x=\sin\frac{\pi}{2x}.
+\]
+The sine law makes $m_x$ the length opposite $\pi x$. In particular
+$0<m_x<1/2$. In this notation \cite[Eq.~(3)]{dryden} reads
+\begin{equation}\label{eq:poly}
+ P(t)=\cos t+\sum_{\cyc} C_b C_c\cos((1-2m_a)t)-S_aS_bS_c .
+\end{equation}
+The cyclic sum pairs each side with the two angles at its ends.
+
+Let $D$ be the disk of perimeter one, with
+$\sigma_{2k-1}(D)=\sigma_{2k}(D)=2\pi k$ for $k\ge1$. Our second invariant is
+\begin{equation}\label{eq:relative}
+ \Zrel(T)=\pi\lim_{N\to\infty}\sum_{j=1}^N
+       \left(\frac{1}{\sigma_j(T)}-\frac{1}{\sigma_j(D)}\right).
+\end{equation}
+The limit uses the listed order; the two individual series diverge. Let
+$\psi=(\log\Gamma)'$ on the positive real axis and
+$f(x)=(x-\tfrac12)\psi(x)-\log\Gamma(x)$. Define
+\begin{equation}\label{eq:score}
+ \Score(a,b,c)=\sum_x f(x)-\log H
+ +\frac{\pi}{H}\sum_x x\cos(\pi x)
+ -\frac{\pi}{H^2}\sin(\pi a)\sin(\pi b)\sin(\pi c).
+\end{equation}
+
+\begin{proposition}\label{prop:formula}
+The limit in \eqref{eq:relative} exists and
+\begin{equation}\label{eq:closed}
+ \Zrel(T)=\log(2\pi^2)+\tfrac12\psi(1)+\Score(a,b,c).
+\end{equation}
+In particular, for two triangles of original perimeters $L,L'$ with
+eigenvalues $\sigma_j,\sigma'_j$ before normalization,
+\begin{equation}\label{eq:two}
+ \lim_{N\to\infty}\sum_{j=1}^N
+ \left(\frac{\pi}{L\sigma_j}-\frac{\pi}{L'\sigma'_j}\right)
+ =\Score(a,b,c)-\Score(a',b',c').
+\end{equation}
+\end{proposition}
+
+\begin{proposition}\label{prop:recovery}
+On positive triples of sum one, the pair $(P,\Score)$ determines the triple
+up to permutation.
+\end{proposition}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main} assuming the propositions]
+The triangles have the same $L$ and $P$. The left side of \eqref{eq:two}
+vanishes term by term, hence the two values of $\Score$ agree.
+Proposition~\ref{prop:recovery} gives the same angles. The sine law and the
+common perimeter now give the same three side lengths, which proves
+congruence even after we restore the original scale.
+\end{proof}
+
+For smooth boundaries Jollivet and Sharafutdinov~\cite[\S1, Lemma 2.2]{js}
+study the Steklov zeta function relative to a disk. A related conformal
+change formula for a regularized inverse trace, with a local term and a
+Green energy, appears in Okikiolu~\cite[(1.5)--(1.6)]{ok} for smooth positive
+densities. A triangular corner gives an unbounded conformal density. We
+derive the ordered limit directly, without applying smooth trace formulas
+to that density.
+
+\section{The relative trace at the corners}\label{sec:trace}
+
+Parametrize each boundary by positively oriented unit-speed arclength
+$s\in\mathbb T=\R/\mathbb Z$. Let $g(s)$ be the point of the unit circle
+mapping to the boundary point at $s$ under a conformal map $\Phi$ from the unit
+disk onto $T$. The map extends homeomorphically to the boundary by the
+Jordan domain theorem. For $D$ choose $q(s)=\exp(2\pi\ii s)$.
+Consider on real $L^2(\mathbb T,\dd s)$ the kernel
+\begin{equation}\label{eq:A}
+ A(s,t)=\log\frac{|q(s)-q(t)|}{|g(s)-g(t)|}\quad(s\ne t),\qquad
+ A(s,s)=\log\frac{2\pi}{|g'(s)|}
+\end{equation}
+on the regular diagonal. Values at the three vertex pairs $(s_v,s_v)$
+need not be defined. We use the same symbol for a kernel and its operator.
+
+\begin{lemma}\label{lem:corner}
+The kernel $A$ belongs to $L^2(\mathbb T^2)$. For every orthonormal basis
+$(e_j)$ of $L^2(\mathbb T)$,
+\[
+ \sum_j\langle e_j,A e_j\rangle=\int_{\mathbb T} A(s,s)\dd s
+\]
+with both sides absolutely convergent and the diagonal as in \eqref{eq:A}.
+\end{lemma}
+
+\begin{proof}
+At a vertex of opening $\pi x$, use signed arclength $s$ centered there.
+Locally, with $p=1/x>1$,
+\[
+  g(s)=G(h(s)),\qquad h(s)=\operatorname{sgn}(s)|s|^p,
+  \qquad G\text{ analytic near }0,\quad G'(0)\ne0.
+\]
+Indeed, after a rigid motion the power $z\mapsto z^p$ takes the wedge to
+the upper half-plane, the outgoing ray to the positive axis and the
+incoming ray to the negative axis. In this chart the inverse Riemann map
+extends by Schwarz reflection across the straight boundary into the circle.
+It is locally one-to-one after reflection, since the two half-neighborhoods
+map to opposite sides of the circle and the boundary map is injective.
+Away from the vertices the same argument uses $p=1$.
+
+Consequently $A$ is $C^1$ off the three exceptional pairs, including on the
+regular diagonal by divided differences. For $s=\rho S$, $t=\rho T'$ with
+$1/2\le\max(|S|,|T'|)\le 1$ and $\rho>0$ small, we have
+\[
+ e^{-A(\rho S,\rho T')}=\rho^{p-1}\frac{h(S)-h(T')}{S-T'}
+ \frac{|G[\rho^p h(S),\rho^p h(T')]|}{|q[\rho S,\rho T']|},\qquad
+ U[z,w]=\frac{U(z)-U(w)}{z-w},
+\]
+using a translated $q$ in this chart and the derivative on the diagonal.
+The signed-power quotient is positive and $C^1$ there: on the axes away
+from the origin $h$ is $C^1$, and the diagonal only meets points where $h$
+is smooth with positive derivative. Compactness gives a positive minimum.
+The remaining divided differences have bounded $C^1$ norms and moduli
+bounded away from zero uniformly as $\rho\downarrow0$. Thus $A$ is
+$O(1+|\log\rho|)$, giving square integrability, and
+$|\partial_s A|\le C/\rho$: the term $(1-p)\log\rho$ is constant when
+differentiating in $S$ at fixed $\rho$. We can take $\rho=\max(|s|,|t|)$
+in the resulting bound, so $|\partial_s A|\le C/|s|$ if $s\ne0$.
+
+Split each side at its midpoint. Parametrize the six half-sides by
+$s_j(r)$, linearly from the vertex at $r=0$ to the midpoint at $r=1$.
+Write $F_j(r,t)=A(s_j(r),t)$. The bounds just proved and compactness
+away from the exceptional pairs give, uniformly in $t$,
+\[
+ |F_j(1,t)|\le C,\qquad |\partial_r F_j(r,t)|\le C/r\quad(0<r<1).
+\]
+For $0<y<1$, the fundamental theorem of calculus gives
+\[
+ A(s_j(y),t)=F_j(1,t)-\int_y^1\partial_r F_j(r,t)\dd r.
+\]
+This identity holds also for $t=s_j(y)$, which matters since product
+almost-everywhere equality alone would give no diagonal information.
+
+Give the indices $i=(j,r)$ counting measure in $j$ and Lebesgue measure
+on $(0,1)$ plus a unit atom at $1$ in $r$; call the product $\nu$.
+Let $u_{j,r}$ indicate $s_j((0,r))$, and set $v_{j,r}(t)=-\partial_r F_j(r,t)$
+for $r<1$ and $v_{j,1}(t)=F_j(1,t)$. For every $s$ other than the vertices
+and midpoints, and for all $t$, we have
+\[
+ A(s,t)=\int u_i(s)v_i(t)\dd\nu(i),\qquad
+ \|u_{j,r}\|_2\|v_{j,r}\|_2\le \sqrt r\,C/r.
+\]
+Indeed a half-side has length at most one, so $\|u_{j,r}\|_2\le\sqrt r$.
+The product bound is integrable in $i$.
+It bounds both $\int |u_i(s)v_i(s)|\dd s$ and
+$\sum_k|\langle e_k,u_i\rangle\langle v_i,e_k\rangle|$ by
+Cauchy--Schwarz and Parseval. For each $k$ it also bounds the double
+integral of $|e_k(s)u_i(s)v_i(t)e_k(t)|$. Fubini and Parseval therefore
+give the asserted equality: both sides equal
+$\int\langle u_i,v_i\rangle\dd\nu(i)$.
+\end{proof}
+
+\subsection{The weak problem in harmonic coordinates}\label{sec:weak}
+For $\Omega=T$ or $D$, let $\mathcal H_\Omega$ be the real space of
+harmonic $H^1(\Omega)$ functions modulo constants with inner product
+\[
+ \langle u,v\rangle_{\mathcal H}=\frac{1}{\pi}
+    \int_\Omega\nabla u\cdot\nabla v.
+\]
+This is a Hilbert space: use representatives of area mean zero, the
+Poincar\'e inequality and closedness of the weak harmonicity condition.
+Let $Q$ subtract the mean on $\mathbb T$, and let $R_\Omega u$ be $Q$
+applied to the boundary trace. The trace theorem on bounded Lipschitz
+domains gives a compact map $H^1(\Omega)\to L^2(\partial\Omega)$ with
+kernel $H^1_0(\Omega)$ and dense range; see for example \cite[p.~9]{ct}.
+Thus $R_\Omega$ is compact. Every $H^1$ function is a sum of a harmonic
+function and an $H^1_0$ function, by orthogonal projection in the energy
+norm modulo constants. This gives dense range in $Q L^2$. A harmonic
+function with constant trace is constant by testing against the function
+minus that constant. Thus $R_\Omega$ is injective.
+
+Write $\Phi_\Omega$ for the conformal map from the unit disk and $h$ for
+its inverse boundary map in arclength, i.e. $g$ or $q$. The real and
+imaginary parts of
+\[
+     \frac{(\Phi_\Omega^{-1})^k}{\sqrt{k}},\qquad k=1,2,\ldots,
+\]
+form an orthonormal basis of $\mathcal H_\Omega$. Indeed these functions
+are continuous on the closure, bounded and of finite energy by conformal
+invariance. Conversely, for $u\in\mathcal H_\Omega$, the harmonic function
+$u\circ\Phi_\Omega$ on the disk has an expansion
+$d+\sum_{k\ge1}\operatorname{Re}(\overline{z_k}\,w^k)/\sqrt{k}$.
+Integrating on $|w|<\rho<1$ by orthogonality gives energy
+$\pi\sum_k |z_k|^2\rho^{2k}$. Letting $\rho\uparrow1$ gives both the norm
+identity and convergence of the partial sums in energy. This identifies
+$\mathcal H_\Omega$ with $\ell^2(\mathbb N_{>0};\mathbb C)$ over $\R$.
+For a vector supported at $k$ with value $z$ the trace is exactly
+\begin{equation}\label{eq:mode}
+ R_\Omega(z\delta_k)=Q\left(\operatorname{Re}
+        (\bar z\,h^k)/\sqrt{k}\right).
+\end{equation}
+Boundedness determines $R_\Omega$ from these values. We need no pointwise
+boundary convergence for a general energy series.
+
+To display the scale factor, take $L$ to be the original perimeter and
+$\sigma$ an original positive eigenvalue, so $L\sigma$ is the eigenvalue
+on $\Omega$ of perimeter one. Testing the original equation against $1$
+gives zero boundary mean. Tests in $H^1_0$ give harmonicity; by the
+decomposition above the remaining equation is precisely
+\begin{equation}\label{eq:weakH}
+ \pi\langle u,v\rangle_{\mathcal H}
+    = L\sigma\langle R_\Omega u,R_\Omega v\rangle_{L^2(\mathbb T)}
+       \quad(v\in\mathcal H_\Omega).
+\end{equation}
+Conversely, choose the representative of boundary mean zero to recover
+the weak equation for all $H^1$ tests. In particular the constant mode is
+split off only once.
+
+Set $G_\Omega=R_\Omega R_\Omega^*$. Equation~\eqref{eq:weakH} says that
+$R_\Omega^*e=\pi u/(L\sigma)$ for $e=R_\Omega u$. Hence $G_\Omega e=
+\pi e/(L\sigma)$. Conversely, from $G_\Omega e=\lambda e$ with $\lambda>0$
+take $u=R_\Omega^*e/\lambda$ to recover $e=R_\Omega u$ and
+\eqref{eq:weakH} with $L\sigma=\pi/\lambda$. This identifies the eigenspaces
+with their multiplicities. Since $G_\Omega$ is positive, compact and has
+kernel precisely the constants, the spectral theorem gives an orthonormal
+basis of $Q L^2$ of eigenvectors for the positive eigenvalues. See also
+\cite[Theorem 4.7]{lp} for this boundary basis for the weak problem.
+
+\subsection{Subtract before removing the damping}
+\begin{lemma}\label{lem:kernel}
+With the two boundary spaces identified by arclength,
+$G_T-G_D=QAQ$. For two triangles one likewise has
+$G_T-G_{T'}=Q(A_T-A_{T'})Q$, where each $A$ is defined by \eqref{eq:A}.
+\end{lemma}
+
+\begin{proof}
+For $0<r<1$ put
+\[
+ K_{h,r}(s,t)=-\log|1-rh(t)\overline{h(s)}|
+ =\sum_{k\ge1}\frac{r^k}k\operatorname{Re}
+      \bigl(h(t)^k\overline{h(s)^k}\bigr).
+\]
+For $X\in QL^2$, the $k$-th complex coordinate of $R_\Omega^* X$ is
+$\int X(s)h(s)^k\dd s/\sqrt{k}$ by \eqref{eq:mode}. Uniform absolute
+convergence for fixed $r$, followed by square summability, gives
+\[
+ \langle X,K_{h,r}X\rangle=\sum_{k\ge1}r^k|(R_\Omega^* X)_k|^2
+   \longrightarrow \|R_\Omega^*X\|^2=\langle X,G_\Omega X\rangle.
+\]
+Writing $d=|h(s)-h(t)|$, the damped distance is
+$d_r=\sqrt{(1-r)^2+rd^2}$. For $0<d\le d'$ we have
+$1\le d'_r/d_r\le d'/d$. Thus $K_{g,r}-K_{q,r}$ tends to $A$ off the
+diagonal and is bounded in modulus by $|A|$. Lemma~\ref{lem:corner}
+and $X\otimes X\in L^2(\mathbb T^2)$ allow dominated convergence.
+Polarization proves the identity since both sides annihilate constants.
+For two triangles the same argument works directly with majorant
+$|A_T-A_{T'}|$.
+\end{proof}
+
+Let $B_0=G_T-G_D=QAQ$ and $E_N^T,E_N^D$ project onto the first $N$
+vectors in respective ordered orthonormal eigenbases on the mean-zero
+space, in decreasing eigenvalue order. The maximum of $\Tr(E G_T)$ among
+rank-$N$ orthogonal projections there is the sum of the first $N$
+eigenvalues of $G_T$ (expand in its eigenbasis, using weights in $[0,1]$
+summing to $N$). Applying this to each operator gives at perimeter one
+\[
+ \Tr(E_N^D B_0)\ \le\ \pi\sum_{j=1}^N
+       \left(\frac{1}{\sigma_j(T)}-\frac{1}{\sigma_j(D)}\right)
+       \ \le\ \Tr(E_N^T B_0).
+\]
+In either basis $\Tr(E_N B_0)$ is the partial sum of the diagonal
+entries of $A$ in the mean-zero space. Add the constant unit vector to
+each basis and apply Lemma~\ref{lem:corner}. Both bounds tend to the
+integrated diagonal minus $\langle 1,A1\rangle$. Hence
+\begin{equation}\label{eq:diagonal}
+ \Zrel(T)=\int_{\mathbb T} A(s,s)\dd s-
+     \iint_{\mathbb T^2} A(s,t)\dd s\dd t.
+\end{equation}
+In particular the projection contributes the double integral. Dropping it
+would leave a quantity depending on the conformal parametrization. We
+can equally apply the bounds to $T,T'$ using $A_T-A_{T'}$ throughout.
+
+\section{Evaluation of the trace}\label{sec:evaluation}
+
+\subsection{A kernel on the real line}
+Let $F=\Phi\circ\zeta$ map the upper half-plane onto $T$, with
+$\zeta(z)=(z-\ii)/(z+\ii)$. Choose $\Phi$ so the prevertices of $F$
+are $0,1,\infty$ for $a,b,c$ in this cyclic order. For any prescribed
+labeling we may first reflect $T$ to obtain this orientation without
+altering the weak problem. With $w(x)=|F'(x)|$ on the real line, choose
+the origin of arclength at the third vertex. Then
+\begin{equation}\label{eq:arc}
+ s(x)=\int_{-\infty}^x w(y)\dd y,\qquad g(s(x))=\zeta(x).
+\end{equation}
+Here $s$ increases from $0$ to $1$ and $\dd s=w(x)\dd x$ is a probability
+measure. On the open sides we have
+\[
+ |g'(s)|=|\zeta'(x)|/w(x),\qquad
+ |\zeta(x)-\zeta(y)|=|x-y|\sqrt{|\zeta'(x)\zeta'(y)|}.
+\]
+The mean in $t$ of $\log|q(s)-q(t)|$ is zero: $K_{q,r}$ has zero mean by
+its series, and $d/\sqrt 2\le d_r\le 2$ for $r\ge 1/2$, with
+$d=2|\sin(\pi(s-t))|$ having integrable logarithm. Thus
+\eqref{eq:diagonal} becomes
+\begin{equation}\label{eq:energy}
+ \begin{split}
+ \Zrel(T)&=\log(2\pi)+\iint_{\R^2} K(x,y) w(x)w(y)\dd x\dd y,\\
+ K(x,y)&=\log\bigl(|x-y|\sqrt{w(x)w(y)}\bigr).
+ \end{split}
+\end{equation}
+Equivalently, $K$ equals $\log |g(s)-g(t)|$ minus the half sum of the two
+logarithmic speeds of $g$. This proves absolute integrability from
+Lemma~\ref{lem:corner} and the integrable disk logarithm. The same M\"obius identity
+shows that $K$ is unchanged under a real M\"obius reparametrization with
+the corresponding change of $w$.
+
+Up to a rotation the Schwarz--Christoffel formula~\cite{sc} gives
+\begin{equation}\label{eq:sc}
+ F'(z)=C_0 z^{a-1}(1-z)^{b-1},\qquad
+ w(x)=C_0|x|^{a-1}|1-x|^{b-1},\qquad C_0>0.
+\end{equation}
+The factors use principal logarithms, so $F'$ is positive on $(0,1)$.
+The intervals opposite the three vertices are
+\[
+ I_b=(-\infty,0),\qquad I_c=(0,1),\qquad I_a=(1,\infty).
+\]
+Their masses are $m_b,m_c,m_a$. Since $m_c=C_0\Gamma(a)\Gamma(b)/\Gamma(1-c)$,
+Euler's reflection identity gives
+\begin{equation}\label{eq:C0}
+ C_0=\frac{\pi}{H\Gamma(a)\Gamma(b)\Gamma(c)}.
+\end{equation}
+Set
+\begin{align*}
+ M_{ij}&=\frac{1}{m_i m_j}\int_{I_i}\int_{I_j} K(x,y)w(x)w(y)\dd y\dd x,\\
+ B&=\log C_0+\sum_x (x-\tfrac12)\psi(x)+\tfrac12\psi(1),
+ \qquad t_x=\cot(\pi x).
+\end{align*}
+The indices $i,j$ mark side positions. Cyclic permutation of $a,b,c$ is
+permitted by the M\"obius invariance just proved and the symmetry of
+\eqref{eq:C0}.
+
+\subsection{Both points on one side}
+\begin{lemma}\label{lem:same}
+$M_{cc}=B+\pi(c-\tfrac12)t_c$, and likewise cyclically.
+\end{lemma}
+
+\begin{proof}
+On $I_c$, after division by $m_c$, we have the ${\rm Beta}(a,b)$ law. For
+independent variables $X,Y$ with this law, logarithmic differentiation of
+the beta integral gives
+\begin{align*}
+ \E\log w(X)={}&\log C_0+(a-1)(\psi(a)-\psi(a+b))\\
+               &\hspace{42pt}+(b-1)(\psi(b)-\psi(a+b)).
+\end{align*}
+For the other term use Selberg's integral~\cite[Eq.~5.14.4, $n=2$, $m=0$]{dlmf}
+for $z>0$:
+\[
+ \E|X-Y|^{2z}=
+ \frac{\Gamma(a)\Gamma(b)\Gamma(a+z)\Gamma(b+z)\Gamma(1+2z)}
+ {\mathrm B(a,b)^2\Gamma(a+b+z)\Gamma(a+b+2z)\Gamma(1+z)}.
+\]
+Here is the interlacing argument in this dimension. Set
+$p(x)=x^{a-1}(1-x)^{b-1}$. Integrate
+\[
+ (y-x)p(x)p(y)((t-x)(y-t))^{z-1}\qquad(0<x<t<y<1)
+\]
+in two orders. Integrating in $t$ first gives
+$\tfrac12\mathrm B(z,z)\mathrm B(a,b)^2\E|X-Y|^{2z}$ after symmetrization.
+For fixed $t$, use the simplex coordinates
+\[
+ r=\frac{xy}{t},\qquad s=\frac{(1-x)(1-y)}{1-t},\qquad
+ 1-r-s=\frac{(t-x)(y-t)}{t(1-t)}.
+\]
+The absolute Jacobian is $(y-x)/(t(1-t))$. This is a bijection onto
+$r,s>0$, $r+s<1$: the monic quadratic with values $tr$ and $(1-t)s$ at
+$0$ and $1$ has value $-t(1-t)(1-r-s)$ at $t$, hence one root on each
+side of $t$ in $(0,1)$. The integrand with its volume element becomes
+\[
+ t^{a+z-1}(1-t)^{b+z-1} r^{a-1}s^{b-1}(1-r-s)^{z-1}\dd r\dd s\dd t.
+\]
+The beta integrals give $\mathrm B(a+z,b+z)\Gamma(a)\Gamma(b)\Gamma(z)/
+\Gamma(a+b+z)$. Equating the answers proves the formula.
+
+By \eqref{eq:energy} and integrability of $\log w(X)$, the variable
+$\log|X-Y|$ is integrable. Since $|X-Y|\le1$, the right difference
+quotients at zero are dominated in modulus by $2|\log|X-Y||$. Half the
+right logarithmic derivative at zero gives
+\[
+ \E\log|X-Y|=\tfrac12\bigl(\psi(a)+\psi(b)-3\psi(a+b)+\psi(1)\bigr).
+\]
+Adding these expressions gives $M_{cc}$. The coefficient of $\psi(a+b)$
+is $c-1/2$; now use $\psi(1-c)=\psi(c)+\pi t_c$.
+\end{proof}
+
+\subsection{Points on different sides}
+\begin{lemma}\label{lem:mixed}
+$M_{bc}=B+\tfrac\pi2(b t_b+c t_c)$, and likewise cyclically.
+\end{lemma}
+
+\begin{proof}
+For $0<y<1$ integrate the analytic function
+\begin{equation}\label{eq:contour}
+ F'(z)\bigl(\log(z-y)+\tfrac12\log F'(z)+\tfrac12\log w(y)\bigr)
+\end{equation}
+on an upper semicircle closed by the real axis, indenting at $0,y,1$.
+Here $0<\arg(z-y)<\pi$ and $\log F'=\log C_0+(a-1)\log z+(b-1)\log(1-z)$.
+The small arcs contribute $O(r^a(1+|\log r|))$, $O(r(1+|\log r|))$,
+and $O(r^b(1+|\log r|))$ respectively. Since $F'(z)=O(|z|^{-1-c})$
+at infinity, the large arc contributes $O(R^{-c}(1+\log R))$. Thus the
+integral of the upper boundary values over the real line is zero.
+
+On $I_b,I_c,I_a$ the phases of $F'$ are respectively $\pi(a-1),0,\pi(1-b)$.
+The corresponding integrals of $F'$ are
+\[
+ U=-m_b e^{\ii\pi a},\qquad m_c,\qquad V=-m_a e^{-\ii\pi b},
+ \qquad U+m_c+V=0,
+\]
+the last equality by closure of the triangle. The real part of the
+parenthesis in \eqref{eq:contour} is $K(x,y)$. Average over $y$ on $I_c$
+with density $w(y)/m_c$. Its imaginary part divided by $\pi$, averaged
+also over $x$ on each respective interval, is
+$(1+a)/2,\ 1/2,\ (1-b)/2$: the logarithm of $z-y$ contributes $1$ for
+$x<y$ and zero for $x>y$, with probability $1/2$ for $x<y$ on the middle
+interval. All these averages exist absolutely by \eqref{eq:energy} and the
+bounded phases. Subtracting $(M_{cc}+\ii\pi/2)(U+m_c+V)$ gives
+\begin{equation}\label{eq:linear}
+ U(M_{bc}-M_{cc})+V(M_{ac}-M_{cc})
+       =-\tfrac{\ii\pi}{2}(aU-bV).
+\end{equation}
+Now $U\overline V=m_am_b(-\cos(\pi c)+\ii\sin(\pi c))$. Multiply
+\eqref{eq:linear} by $\overline V$ and take imaginary parts to obtain
+\[
+ M_{bc}-M_{cc}=\frac\pi2\left(a t_c+
+         \frac{b m_a}{m_b\sin(\pi c)}\right)
+ =\frac\pi2\bigl((a+b)t_c+b t_b\bigr),
+\]
+where $\sin(\pi a)=\sin(\pi(b+c))$. Lemma~\ref{lem:same} finishes the proof.
+\end{proof}
+
+\begin{proof}[Completion of Proposition~\ref{prop:formula}]
+Weighting the same-side and mixed averages by $m_i m_j$ gives
+\begin{align*}
+ \sum_{i,j} m_i m_j M_{ij}
+ &=B+\pi\sum_x\left(x m_x-\tfrac12m_x^2\right)t_x\\
+ &=B+\frac{\pi}{H}\sum_x x\cos(\pi x)
+    -\frac{\pi}{H^2}\sin(\pi a)\sin(\pi b)\sin(\pi c).
+\end{align*}
+Indeed $m_x^2(x-1/2)+m_x(1-m_x)x=xm_x-m_x^2/2$ and
+$\sum_x\sin(\pi x)\cos(\pi x)=2\sin(\pi a)\sin(\pi b)\sin(\pi c)$ by
+angle addition. Substitute \eqref{eq:C0} into $B$ and add $\log(2\pi)$
+from \eqref{eq:energy}. This is \eqref{eq:closed}. Subtract for two triangles
+and undo the scaling of the eigenvalues to obtain \eqref{eq:two}.
+\end{proof}
+
+\section{Spreading two angles strictly increases the trace}\label{sec:spread}
+
+\begin{lemma}\label{lem:spread}
+If $(a,b,c)$ and $(d,e,c)$ are positive triples of sum one with
+$b\le a<d$, then $\Score(a,b,c)<\Score(d,e,c)$.
+\end{lemma}
+
+\begin{proof}
+Fix $c$. Use radians for the half sum and half difference
+\[
+ u=\pi(1-c)/2,\qquad v=\pi(a-b)/2,\qquad 0\le v<u<\pi/2,
+ \quad X=\cos u,\quad Y=\cos v.
+\]
+Then $H=2\sin u(X+Y)$, $\sin(\pi a)\sin(\pi b)=Y^2-X^2$ and
+\[
+ \sum_x x\cos(\pi x)=(1-c)XY-(a-b)\sin u\sin v+c(1-2X^2).
+\]
+Substitute into \eqref{eq:score}. After subtracting the constant
+$f(c)-\log(2\sin u)-\pi cX/(2\sin u)$, the result is
+\begin{equation}\label{eq:slice}
+ J(v)=f\left(\frac{u+v}{\pi}\right)+f\left(\frac{u-v}{\pi}\right)
+ -\log(X+Y)+\frac{k-v\sin v}{X+Y},\qquad
+ k=\frac{\pi(c+(1-c)X^2)}{2\sin u}>0.
+\end{equation}
+Since $a=(u+v)/\pi$ and $b=(u-v)/\pi$, differentiation gives
+\begin{equation}\label{eq:slope}
+ J'(v)=\frac{f'(a)-f'(b)}{\pi}
+       +\frac{k\sin v-v(1+XY)}{(X+Y)^2}.
+\end{equation}
+
+On $(0,1)$ the trigamma series gives
+\[
+ f'(x)=(x-\tfrac12)\psi'(x)=\sum_{n\ge0}\frac{x-1/2}{(n+x)^2}.
+\]
+The derivative of each summand is $(n+1-x)/(n+x)^3$, decreasing there.
+Thus $f'(a+s)-f'(b+s)\le f'(a)-f'(b)$ for $s\ge0$ with $a+s<1$:
+compare the increments term by term and sum the absolutely convergent
+series. Take $s=c/2$ so $a+s=1/2+v/\pi$ and $b+s=1/2-v/\pi$.
+Differentiating the reflection formula gives
+$\psi'(x)+\psi'(1-x)=\pi^2/\sin^2(\pi x)$. Consequently
+\begin{equation}\label{eq:bound}
+ \frac{f'(a)-f'(b)}{\pi}\ge
+ \frac{v}{\pi^2}\bigl(\psi'(a+s)+\psi'(b+s)\bigr)=\frac{v}{Y^2}.
+\end{equation}
+Since $X,Y>0$ and $Y\le1$,
+\[
+ (X+Y)^2-Y^2(1+XY)=X^2+XY(2-Y^2)>0.
+\]
+Equations \eqref{eq:slope} and \eqref{eq:bound} give $J'(v)>0$ whenever
+$0<v<u$. Continuity at zero includes the isosceles endpoint.
+\end{proof}
+
+\begin{corollary}\label{cor:angle}
+If two triples have a common angle and the same $\Score$, they agree up to
+permutation.
+\end{corollary}
+\begin{proof}
+Place the common angle last and sort the other two in decreasing order.
+Lemma~\ref{lem:spread} rules out either strict inequality of the first entries.
+\end{proof}
+
+\begin{lemma}\label{lem:side}
+Let $(a,b,c)$ and $(d,e,g)$ be positive triples of sum one, with $c\le b$,
+$g\le e$, and $a,d\le 1/3$. If $m_a=m'_d$ and their scores agree, the
+triples agree in this order. Here the prime denotes the second triangle.
+\end{lemma}
+
+\begin{proof}
+Compare the geometry of the one-odd-angle case in \cite[Lemmas 3.8--3.9]{dryden}.
+Here the common side alone fixes a ratio which, by the addition formulas, is
+\[
+ \frac{1}{m_a}-1=
+ \frac{\sin(\pi a/2+\pi c)}{\sin(\pi a/2)}
+ =\cos(\pi c)+\cot(\pi a/2)\sin(\pi c)=:R(a,c).
+\]
+For $0<c<1$ this decreases strictly in $a\in(0,1)$. At fixed $d$ it
+increases in the second entry up to $(1-d)/2$. If $d<a$, then $g<c$:
+otherwise $c\le g\le(1-d)/2$ would give
+$R(a,c)<R(d,c)\le R(d,g)$ contrary to equality of the sides.
+
+But $b\ge(1-a)/2\ge a$. Put $m=b+(a-d)>b$. With the score symmetric,
+two successive applications of Lemma~\ref{lem:spread} give
+\[
+ \Score(b,a,c)<\Score(m,d,c)=\Score(m,c,d)<\Score(e,g,d),
+\]
+since $m> b\ge c$ and $e=m+(c-g)>m$. This is impossible. Exchanging the
+triangles also rules out $a<d$. With $a=d$, the conclusion follows from
+Corollary~\ref{cor:angle} and the specified ordering.
+\end{proof}
+
+\section{All coefficient patterns, including collisions}\label{sec:recover}
+
+Call $x$ odd if $C_x=0$, equivalently $x=1/(2j+1)$ with an integer
+$j\ge1$. In particular $x\le1/3$. In \eqref{eq:poly} call a side length
+\emph{visible} if its coefficient, after collecting equal frequencies, is
+nonzero. The polynomial determines the visible lengths and the constant:
+the waves $\cos((1-2r)t)$ for distinct $r\in[0,1/2]$ are linearly
+independent in every finite collection. Indeed they are eigenvectors of
+$h(t)\mapsto h(t+1)+h(t-1)$ with distinct eigenvalues $2\cos(1-2r)$.
+This also covers $r=1/2$, the constant wave.
+
+Two sides of a triangle coincide only for equal opposite angles. Thus
+like terms in the cyclic sum have identical coefficients and cannot cancel
+one another. If no angle is odd, the shortest side is visible and opposite
+an angle at most $\pi/3$. If exactly one is odd, only the side opposite that
+angle is visible. If at least two are odd, there is no visible side.
+
+\begin{lemma}\label{lem:odd}
+When $a,b$ are odd, the constant term in \eqref{eq:poly} determines $c$
+within this family, including the equilateral triple.
+\end{lemma}
+
+\begin{proof}
+This is the direction of \cite[Theorem 3.2(d),(e)]{dryden} that we need.
+Here is the arithmetic. We have $1/3\le c<1$ and the absolute constant is
+$|S_c|$. Equality for $c$ and $g$ implies $c=g$ or $1/c+1/g=4$ by
+injectivity of sine on $[-\pi/2,\pi/2]$ after subtracting $\pi$ from the
+two phases. The only values $c\le1/2$ are $1/3$ and $7/15$: to have
+$a+b\ge1/2$ one entry must be $1/3$ and the other $1/3$ or $1/5$.
+In the reflected case at least one of $c,g$ is at most $1/2$. The two
+possibilities would require a partner $1$ or $7/13$. The first is excluded;
+the second requires two odd entries summing to $6/13>2/5$, one of which
+must be $1/3$. The other would be $5/39$, strictly between $1/9$ and $1/7$.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:recovery}]
+If the common polynomial has a visible side length, choose its smallest
+visible length in each triangle and put its opposite angle first. In both
+triangles that angle is at most $\pi/3$. Sort the remaining two angles in
+decreasing order and apply Lemma~\ref{lem:side}. Otherwise put two odd
+angles first in each triple. Lemma~\ref{lem:odd} gives the same third angle,
+so Corollary~\ref{cor:angle} applies. These cases exhaust all triples.
+\end{proof}
+
+\paragraph{The isosceles--scalene example.}
+For the pair in \cite[Example 3.3, $n=5$, and Remark 3.6]{dryden},
+$(1/5,1/5,3/5)$ and $(1/3,1/15,3/5)$, the cyclic sums vanish and both
+polynomials equal $\cos t-\sin(5\pi/6)=\cos t-1/2$. Yet
+\[
+ \Zrel(T_{1/5,1/5,3/5})<\Zrel(T_{1/3,1/15,3/5})
+\]
+by Lemma~\ref{lem:spread}. The same lemma gives
+$\Zrel(T_{1/9,1/21,53/63})<\Zrel(T_{1/7,1/63,53/63})$ for the pair of
+\cite[Example 3.6]{klpps}. This proves the spectral distinction for which
+\cite[Remark 3.9]{klpps} reports numerical evidence in that example.
+
+\section{Scope of the Lean verification}\label{sec:formal}
+The theorem \texttt{TriangleTrace.spectral\_rigidity} takes two noncollinear
+triples $T,U$ in the Euclidean plane $\mathbb C$. The vertices are ordered
+counterclockwise; \texttt{orient} shows that this costs no generality.
+Its only hypotheses are \texttt{T.Spectrum}~$\sigma$ and
+\texttt{U.Spectrum}~$\sigma$ for the same sequence $\sigma$. It concludes
+that a real affine isometry of the plane maps the interior of one convex
+hull onto the other. \texttt{Triangle.Spectrum} lists
+$\sigma_0=0<\sigma_1\le\cdots$ with an orthonormal basis of real boundary
+traces, starting with $1$, in $L^2$ for arclength divided by the perimeter.
+The two bases need not agree.
+
+\paragraph{Cartesian formulation.}
+In \texttt{Triangle.WeakMode}, $u\in L^2(T;\R)$, $v\in L^2(T;\mathbb C)$
+and $e$ is a real boundary vector. Identify the outward normal with a
+complex number $\nu$. For every complex $C^1$ test $f$ near the closed
+triangle, require
+\[
+ \int_T \bigl(vf+u(f_x+\ii f_y)\bigr)=\int_{\partial T} e f\nu\dd s,\quad
+ \int_T \bigl((\Re v) f_x+(\Im v) f_y\bigr)=\sigma\int_{\partial T}e f\dd s .
+\]
+The boundary path traverses all three sides at speed $L$ as its parameter
+runs from $0$ to $1$. Both boundary integrals include the factor $L$ in
+that parameter, so $\dd s$ here is ordinary arclength.
+
+\paragraph{Identification with the usual spectrum.}
+This paragraph and the general Sobolev existence argument in
+Section~\ref{sec:weak} are outside Lean. The usual Steklov problem has real
+coefficients, so the complex eigenspaces are the complexifications of the
+real ones, with the same multiplicities. Given the usual spectral list,
+choose the complete orthonormal basis of real traces from that section,
+renormalizing for arclength divided by $L$. Set
+$v=u_x+\ii u_y$. Integration by parts for smooth approximants, followed
+by $H^1$ convergence and trace continuity, gives the first identity.
+Testing the weak equation with the real and imaginary parts of $f$ gives
+the second. This supplies both inputs of the formal theorem.
+
+Conversely, testing the first identity with real compactly supported
+smooth functions identifies the two components of $v$ as weak derivatives,
+so $u\in H^1(T)$. Subtracting its integration-by-parts identity shows that
+$e$ is the trace: one can prescribe arbitrary smooth tests compactly
+supported on each open side, where $\nu$ is constant and nonzero.
+The second identity extends to all $H^1$ tests by density and trace
+continuity on a Lipschitz domain. Symmetry makes traces at distinct
+eigenvalues orthogonal. The trace is injective on each eigenspace, so a
+complete orthonormal boundary basis omits no eigenvalue or multiplicity.
+
+\paragraph{A direct bridge in Lean.}
+The proof of \texttt{Triangle.Spectrum.harmonic} bypasses the expansion of
+an arbitrary harmonic Sobolev function. Lean constructs the primitive
+in \eqref{eq:sc}, proves injectivity and identifies the image with the
+triangle. It computes the boundary map $g$ in \eqref{eq:arc} and the
+normal derivative of the inverse disk coordinate. For analytic $f$, use
+$f'$ in the first weak identity and $f$ in the second. The area terms
+agree by the Cauchy--Riemann equations. Take powers of the inverse disk
+coordinate after an inward homothety, then let the homothety approach
+the identity. Boundedness of the inverse derivative permits dominated
+convergence. Writing $s$ now for normalized arclength, $g'=\ii\theta'g$,
+one gets
+\[
+ k\int_0^1 e\theta' g^k\dd s=L\sigma\int_0^1 e g^k\dd s \qquad(k\ge1).
+\]
+For a finite real combination $b$ of cosine and sine slots, let $Xb$ be
+the centered traces in \eqref{eq:mode} and $Yb$ the same waves with factor
+$\sqrt{k}\,\theta'/\pi$ instead of $1/\sqrt{k}$, without centering.
+Integration in the angular measure gives $Yb$ mean zero and
+$\langle Yb,Xc\rangle=\langle b,c\rangle$. The $Y$ waves span a dense
+subspace of the mean-zero space by Fourier uniqueness and $\theta'>0$
+almost everywhere. For a positive mode $e_j$ the displayed identity gives
+$\langle e_j,Xb\rangle=\mu_j\langle e_j,Yb\rangle$, with
+$\mu_j=\pi/(L\sigma_j)$. Parseval thus gives
+$\|Xb\|^2\le\mu_1\langle Yb,Xb\rangle=\mu_1\|b\|^2$.
+The extension $R$ of $X$ satisfies $R^*Yb=b$, hence
+$RR^*e_j=\mu_j e_j$ by density. This yields the required trace operator
+and harmonic vectors without assuming either.
+
+\paragraph{The two spectral invariants in Lean.}
+The theorem \texttt{Triangle.Spectrum.trace} proves \eqref{eq:two} for
+arbitrary spectra, with no polynomial hypothesis. In particular,
+the log kernel, existence of the ordered limit and its value are all
+derived. The formal proof evaluates the diagonal sum of $A$ on the
+mean-zero space in any orthonormal basis (\texttt{kernel\_score}), then
+subtracts two triangles before comparing the spectra. It does not need
+the disk spectrum. It bounds rows in the real chart directly, uses a
+two-variable interlacing proof of Selberg's integral and shifts horizontal
+lines for the contour integral.
+
+Lean follows Appendix~\ref{sec:direct} instead of importing the reconstruction
+theorem of \cite{klpps}. In the namespace \texttt{Triangle.Spectrum},
+\texttt{perimeter\_eq} uses divergence of the individual reciprocal sums,
+and \texttt{clusters} bounds the size of a spectral cluster by the order
+of a zero of a translated limit. Lean takes all limits in a block along
+the same ultrafilter. The result \texttt{WaveSum.inverse} then uses
+Rolle's theorem with multiplicities to give \texttt{characteristic\_eq}.
+Finally, \texttt{recovery} proves Proposition~\ref{prop:recovery} on all
+positive triples of sum one. The accompanying \texttt{Audit.lean} prints
+the inputs, theorem statements and axiom dependencies, and checks the
+isosceles--scalene comparison exactly. The main theorem uses only
+\texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}.
+
+\paragraph{Provenance.}
+An AI coding agent operated by Ali Uyar assisted with the mathematical
+development, Lean formalization and exposition. Independent human peer
+review is pending.
+
+\input{direct.tex}
+
+\begin{thebibliography}{99}\small\raggedright
+\bibitem{dryden} E.~B. Dryden, C. Gordon, J. Moreno, J. Rowlett and
+C. Villegas-Blas, \emph{The Steklov spectrum of convex polygonal domains II:
+investigating spectral determination}, J. Geom. Anal. \textbf{36} (2026),
+article 346. \doi{10.1007/s12220-026-02597-5}.
+\bibitem{klpps} S. Krymski, M. Levitin, L. Parnovski, I. Polterovich and
+D.~A. Sher, \emph{Inverse Steklov spectral problem for curvilinear polygons},
+Int. Math. Res. Not. IMRN \textbf{2021} (2021), no.~1, 1--37.
+\doi{10.1093/imrn/rnaa200}. See also \href{https://arxiv.org/abs/2004.03881v2}{arXiv:2004.03881v2}.
+\bibitem{lpps} M. Levitin, L. Parnovski, I. Polterovich and D.~A. Sher,
+\emph{Sloshing, Steklov and corners: Asymptotics of Steklov eigenvalues
+for curvilinear polygons}, \href{https://arxiv.org/abs/1908.06455v2}{arXiv:1908.06455v2} (2019).
+\bibitem{js} A. Jollivet and V. Sharafutdinov, \emph{An inequality for the
+Steklov spectral zeta function of a planar domain}, J. Spectr. Theory
+\textbf{8} (2018), 271--296. \doi{10.4171/JST/196}.
+\bibitem{ok} K. Okikiolu, \emph{Extremals for logarithmic Hardy--Littlewood--Sobolev
+inequalities on compact manifolds},
+\href{https://arxiv.org/abs/math/0603717v2}{arXiv:math/0603717v2} (2007).
+\bibitem{ct} A. Chaira and S. Touhami, \emph{A boundary formula for reproducing
+kernel Hilbert spaces of real harmonic functions in Lipschitz domains},
+\href{https://arxiv.org/abs/1707.03013v3}{arXiv:1707.03013v3} (2019).
+\bibitem{lp} P.~D. Lamberti and L. Provenzano, \emph{On trace theorems for
+Sobolev spaces}, Le Matematiche \textbf{75} (2020), 137--165.
+\doi{10.4418/2020.75.1.8}.
+\bibitem{sc} T.~A. Driscoll and L.~N. Trefethen,
+\emph{Schwarz--Christoffel Mapping}, Cambridge Monographs on Applied and
+Computational Mathematics 8, Cambridge University Press, 2002, Chapter~2.
+\bibitem{dlmf} F.~W.~J. Olver et al., eds., \emph{NIST Digital Library of
+Mathematical Functions}, \href{https://dlmf.nist.gov/5.14.E4}{Eq.~5.14.4}
+(Selberg integral), \href{https://dlmf.nist.gov/5.15}{\S5.15} (polygamma
+functions).
+\end{thebibliography}
+\end{document}

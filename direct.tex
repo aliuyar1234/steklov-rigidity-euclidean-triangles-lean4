@@ -1,0 +1,313 @@
+\appendix
+\section{A direct route to the polynomial for triangles}\label{sec:direct}
+
+The main proof can use \cite[Theorem 1.16]{klpps} as stated. We give an
+alternative argument for just the implication needed here. It uses neither
+the enumeration of quasi-eigenvalues nor an error estimate for individual
+eigenvalues. Our vertex matrix in \eqref{eq:graph} is the complex conjugate
+of the Peters scattering matrix of Levitin, Parnovski, Polterovich and
+Sher~\cite[(3.13)]{lpps}. We derive it from necessary conditions on the
+boundary values of actual eigenfunctions. Lean uses this route throughout.
+
+\subsection{Enough eigenvalues in long blocks}\label{sec:density}
+
+Use normalized arclength, put $R_j=L\sigma_j$ and $\mu_j=\pi/R_j$ for
+$j\ge1$, and take the basis and operators of Section~\ref{sec:formal}.
+We need only
+\begin{equation}\label{eq:density}
+ R_j\longrightarrow\infty,\qquad \liminf_{j\to\infty} R_j/j\le\pi.
+\end{equation}
+Here are details that avoid even a Weyl asymptotic. For a real unit slot
+$b$ at frequency $k$ write $x=Xb$, $y=Yb$. Then $\|x\|^2\le 1/k$ and
+\[
+ 1=\langle y,x\rangle=\sum_{j\ge1}\mu_j^{-1}\langle e_j,x\rangle^2.
+\]
+If $R_j$ were bounded this would be impossible as $k\to\infty$.
+The part of $\|x\|^2$ from $j>N$ is at most $\mu_{N+1}$. Sum over both
+real slots at $k=1,\ldots,N$. For $j\le N$, Bessel gives an upper bound
+$\|R^*e_j\|^2=\mu_j$ for that row, where $R$ denotes the centered trace
+operator. On the other hand the uncentered squared norms of the two slots
+sum to $1/k$. The mean of each uncentered wave is $\langle v,x\rangle$
+with $v=1-\theta'/(2\pi)$, by angular orthogonality. Thus
+\[
+ \sum_{k=1}^N\frac1k-\|R^*v\|^2
+ \le\sum_{j=1}^N\mu_j+2N\mu_{N+1}.
+\]
+Eventual $R_j\ge d j$ with $d>\pi$ would contradict divergence of the
+harmonic series. This proves \eqref{eq:density}; the same inequality and
+monotonicity give $\sum_j\mu_j=\infty$. For isospectral triangles with
+different perimeters the sum in \eqref{eq:two} would be a nonzero multiple
+of this divergent series. Hence their perimeters already agree.
+
+\subsection{A scalar equation on a strip}\label{sec:strip}
+
+Fix $0<\alpha<\pi$, $p=\pi/\alpha$, $\epsilon=\pm1$. Write $z=x+\ii y$.
+Suppose $h$ is holomorphic for $0<y<\pi$, satisfies
+$h(\ii\pi+\bar z)=\overline{h(z)}$ and, on each closed substrip,
+$|h(z)|\le C(e^{-x}+e^{-x/2})$. Set
+\[
+ A(z)=(e^z-1)h(z),\quad B(z)=(e^z+1)h(z),\qquad
+ B(z+\ii\alpha)=\epsilon A(z)\quad(0<y<\pi-\alpha),
+\]
+where the last identity is a hypothesis. In particular $A$ extends
+holomorphically past the bottom edge. We claim
+\begin{equation}\label{eq:phase}
+ A(0)=-\ii e^{-\epsilon\ii p\pi/2}\overline{A(0)},\qquad
+ A(0)=0\ \Longrightarrow\ h\equiv0 .
+\end{equation}
+
+Extend $A(z)=\epsilon B(z+\ii\alpha)$ down to $y>-\alpha$,
+and put $A_*(z)=\overline{A(-\bar z)}$. For $|y|<\alpha$ form
+\[
+ K(z)=\sinh(pz)\coth(z/2),\quad
+ U(z)=K(z) A(z) A(-z),\quad V(z)=K(z) A_*(z) A(-z).
+\]
+The singularity of $K$ at zero is removable with $K(0)=2p$.
+On $-\alpha<y<0$ the shift by $\ii\alpha$ fixes $U$ and negates $V$:
+indeed $\coth((z+\ii\alpha)/2) A(z+\ii\alpha)=\epsilon A(z)$,
+and $A_*$ satisfies the same rule with opposite sign. Thus repeated
+translation extends both products to the plane. On $|y|\le\alpha/2$,
+use the original formula for $A$ when $y\ge(\pi-\alpha)/2$ and its
+extension otherwise. This gives $|A(z)|=O(e^{-x}+e^{x/2})$ uniformly.
+Consequently $U,V=O(e^{(p+2)|x|})$ there and hence everywhere.
+
+An entire function of period $2\ii\alpha$ with growth
+$O(e^{b|x|})$ is a Laurent polynomial in $e^{pz}$ with powers $|n|\le b/p$.
+Indeed it descends to the punctured plane, where the Laurent coefficient
+bounds on large and small circles give this assertion. Since $p+2<3p$,
+parity under the half-period gives
+\[
+ U=u_-e^{-2pz}+u_0+u_+e^{2pz},\qquad V=v_+e^{pz}+v_-e^{-pz}.
+\]
+For real $x$ we have $|U(x)|^2=|V(x)V(-x)|=O(e^{2p|x|})$, by evenness of
+$K$. Thus $u_+=u_-=0$. If $U=0$, one factor vanishes identically by
+analyticity. Otherwise $A$ has no zeros on $0\le y<\pi$: use the product
+for $0\le y<\alpha$, then iterate the shift rule. Since $U(0)=2p A(0)^2$,
+this also proves the second assertion in \eqref{eq:phase}.
+
+On $z=\ii y$, $V/U=\bar A/A$ first for $0<y<\alpha$ and then on the
+whole interval by analytic continuation of $VA=UA_*$. At $y=\pi/2$ the quotient equals $\ii$ by
+reality of $h$ there. At $y=(\pi-\alpha)/2$ it equals $-\epsilon$ since
+$B(\ii\pi+\bar z)=-\overline{A(z)}$. These two values give
+$V/U=\ii\exp(-\epsilon p(z-\ii\pi/2))$. Taking $z=0$ proves \eqref{eq:phase}.
+
+\subsection{Tests at the three vertices}\label{sec:edge}
+
+Index the vertices cyclically by $v$. At each vertex use either outgoing
+ray, denoting the counterclockwise boundary direction by $+$ and the
+reverse direction by $-$. For a ray $a$ let $b$ be the other ray at its
+vertex, $a'$ the reverse ray from the far end of its side and $b'$ the
+other ray there. Write $m$ for the normalized side length, $q=e^{\ii\alpha}$
+and $q'=e^{\ii\alpha'}$ for the angles at the near and far ends. For a
+real unit eigenvector $e=e_j$, $R=R_j$, denote its trace along a ray by
+$e_a(s)$, where $s$ is normalized distance from the vertex. Write
+\[
+ F_a(w)=R\int_0^m e_a(s) e^{\ii Rws}\dd s .
+\]
+These entire functions satisfy $F_a(-\bar w)=\overline{F_a(w)}$ and
+\begin{equation}\label{eq:edge}
+ (w-1)F_a(w)=(1+qw) F_b(qw)
+   +e^{\ii Rmw}(1+\bar q'w) F_{b'}(-\bar q'w).
+\end{equation}
+Indeed, use the normalized coordinates with the chosen ray along the
+positive real axis and the triangle above it. In the boundary identity
+of Section~\ref{sec:formal} test with $\exp(\ii Rwz)$, using the conjugate
+identity if the coordinate reflects the plane. The oriented unit tangents
+on the three sides are $1,-q,-\bar q'$, and the normal is $-\ii$ times
+the tangent. Splitting the integral gives \eqref{eq:edge}. In particular,
+for $0<\arg w<\pi-\alpha$ the far-side exponential decays at both ends:
+its modulus along that entire side is at most $\exp(-cR|w|)$, locally
+uniformly in this angle. The two endpoints in the chosen coordinates are
+$m$ and $m(b)q$, where $m(b)$ is the length along ray $b$. The claim follows
+from linearity of the imaginary part.
+
+We first prove a uniform estimate, for all sufficiently large $j$:
+\begin{equation}\label{eq:edge-bound}
+ \sin^2 y\,|F_a(e^{x+\ii y})|\le C(e^{-x}+e^{-3x/4})\quad(0<y<\pi).
+\end{equation}
+For $0<\eta\le1$ set $D(x)=e^{-x}+e^{-3x/4}+\eta e^{-x/2}$.
+Let $M$ be the supremum over rays and the open strip of the left side
+divided by $D(x)$. This is finite for each eigenvector by Cauchy--Schwarz:
+$|F_a(w)|\le\min(R,\sqrt{R/(2\Im w)})$ in the upper half-plane.
+Near $y=0$ the two arguments on the right of \eqref{eq:edge} stay in
+closed angular subsectors of the upper half-plane, with the same modulus
+as $w$. Also $|w-1|\ge(1+|w|)\sin(y)/2$. Hence in this region the ratio
+is at most $C M\sin y$, and likewise near $\pi$ by reality.
+
+If there were no bound independent of $\eta$ on a tail of the basis,
+take $j\to\infty$ with varying $\eta$ and $M\to\infty$. Choose a ray
+and $X+\ii Y$ with ratio $\ge M/2$. After passing to subsequences the
+ray is fixed, $Y$ converges inside $(0,\pi)$ and $t=e^X$ has a limit in
+$[0,\infty]$. All six rescaled functions
+\[
+ h_a(z)=F_a(t e^z)/(M D(X))
+\]
+have locally uniformly convergent subsequences by normal families:
+$D(X+x)/D(X)\le e^{-x}+e^{-x/2}$. At least one limit is nonzero.
+Moreover $Rt\to\infty$, since $M/2\le R/D(X)\le Rt$.
+
+If $t\to0$ the limiting functions are $O(e^{-x})$ on each closed
+substrip. In \eqref{eq:edge} the far term after normalization tends to
+zero for $0<y<\pi-\alpha$, by the exponential estimate and $1/D(X)\le t$.
+For $h=h_a+\epsilon h_b$ in the limit we obtain
+$h(z+\ii\alpha)=-\epsilon h(z)$. Extend by this rule to the whole plane.
+The Laurent observation above with $b=1<p$ forces a constant, which
+vanishes at $+\infty$. If $t\to\infty$, first divide \eqref{eq:edge}
+by $t e^z$. The same reasoning gives $g(z+\ii\alpha)=\epsilon g(z)$
+for $g(z)=e^z h(z)$. Here the coefficient of $e^{-x}$ in the weight
+ratio tends to zero, so $g=O(e^{x/4}+e^{x/2})$. Again the constant must
+vanish, now at $-\infty$. Both signs together contradict nonvanishing.
+
+If the limit of $t$ lies in $(0,\infty)$, translate back to $t=1$ in
+the numerator. The limiting sums and differences now obey the scalar
+equation of Section~\ref{sec:strip}. To check their values $A(0)$,
+use \eqref{eq:edge} at $w=1$ and $w=1+\ii/R$, still dividing by $M D(X)$.
+The left sides tend to zero, since $|F_a(w)|\le R$. After extraction the
+far phases converge to $d$ and $e^{-m}d$, with $|d|=1$. Both other
+arguments converge inside the upper half-plane. Subtraction therefore
+forces both limiting terms to vanish separately. In particular $A(0)=0$
+for each sign, and \eqref{eq:phase} gives the last contradiction.
+This bounds $M$ uniformly. Letting $\eta\downarrow0$ gives \eqref{eq:edge-bound}.
+
+\subsection{Limiting amplitudes and multiplicity}\label{sec:limit}
+
+For any sequence of indices tending to infinity, take a subsequence on
+which all phases $e^{\ii Rm}$ converge to $d_m$ and the $F_a$ converge
+locally uniformly on the upper half-plane, by \eqref{eq:edge-bound}.
+Write $f_\gamma$ for the limit on ray $\gamma=(v,\pm)$ and $\gamma'$ for
+the reverse ray. Define $a_v^\pm=(1+q)f_{v,\mp}(q)$ at vertex $v$, where
+$q=e^{\ii\alpha_v}$. Equation~\eqref{eq:edge} at $1$ gives
+$a_\gamma=-d_m\overline{a_{\gamma'}}$ by reality.
+For $h(z)=f_{v,+}(e^z)+\epsilon f_{v,-}(e^z)$ the far term disappears
+in the open sector, so \eqref{eq:phase} applies with $A(0)=a_v^++\epsilon a_v^-$.
+Set $b_v^\pm=-\overline{a_v^\pm}$. With $x_v=\alpha_v/\pi$ we get
+\begin{equation}\label{eq:graph}
+ \binom{b_v^+}{b_v^-}=
+ \begin{pmatrix}-\ii C_{x_v}&S_{x_v}\\ S_{x_v}&-\ii C_{x_v}\end{pmatrix}
+ \binom{a_v^+}{a_v^-},\qquad a_\gamma=d_m b_{\gamma'}.
+\end{equation}
+No division by $S_{x_v}$ or $C_{x_v}$ occurs.
+
+\paragraph{Retaining the dimension of a cluster.}
+For each $n$, take $k$ distinct basis indices with traces $e_{\ell n}$ and
+frequencies $R_{\ell n}$, $1\le\ell\le k$, such that
+$R_{\ell n}-X_n\to0$ for a common $X_n\to\infty$. Extract the above limits
+simultaneously. The phases $d_m=\lim e^{\ii m X_n}$ are common to the $k$
+vectors $\mathbf a_\ell=(a_{\ell,\gamma})_\gamma$. Suppose
+$\sum_\ell c_\ell\mathbf a_\ell=0$ with real coefficients. Put
+$u_n=\sum_\ell c_\ell e_{\ell n}$. We show that $\|u_n\|_2\to0$ by
+sampling the whole boundary. The argument allows repeated eigenvalues
+and arbitrarily small gaps.
+
+Put $K_n=\lfloor X_n/(2\pi)\rfloor$. Pass to a further subsequence with
+$X_n-2\pi K_n\to\rho\in[0,2\pi]$. Choose $\theta=\pi$ if $\rho\ne\pi$,
+and $\theta=0$ otherwise. Then $r_h=2\pi h+\theta$ satisfies
+$\pm r_h\ne\rho$ for every $h\in\mathbb Z$. Write
+\[
+ \widehat u(r)=\int_0^1 u(s)e^{\ii rs}\dd s,\qquad
+ \sum_{h\in\mathbb Z}|\widehat u(r_h)|^2=\|u\|_2^2,
+\]
+using Parseval for $u(s)e^{\ii\theta s}$. For fixed $h$,
+$\widehat u_n(r_h)\to0$ by orthonormality, since the basis indices tend
+to infinity.
+
+For real $r$ write $B_\gamma(e,r)=\int_0^m e_\gamma(s)e^{\ii rs}\dd s$,
+so $F_\gamma(r/R)=R B_\gamma(e,r)$. If $\xi_n-X_n\to\delta\ne0$,
+\eqref{eq:edge} at $w=\xi_n/R_{\ell n}\to1$ gives
+\[
+ B_\gamma(e_{\ell n},\xi_n)\longrightarrow
+ \frac{a_{\ell,\gamma}+d_m e^{\ii m\delta}\overline{a_{\ell,\gamma'}}}{\delta}.
+\]
+Indeed the two arguments on the right of \eqref{eq:edge} approach interior
+points of the upper half-plane, and $\xi_n-R_{\ell n}\to\delta$. The real
+combination with coefficients $c_\ell$ therefore tends to zero on each
+side. The whole sample is a sum over the three forward rays with unit
+phase factors accounting for their starting points, so it too tends to
+zero. Apply this to $r_{h+K_n}$ and $-r_{h-K_n}$: the respective offsets
+are $r_h-\rho$ and $-r_h-\rho$. By reality both moving samples at
+$r_{h\pm K_n}$ tend to zero.
+
+To bound the tails, take $R\ge1$ sufficiently large and
+$1\le d\le\min(r,|r-R|)$. Equations \eqref{eq:edge} and
+\eqref{eq:edge-bound} with $w=r/R>0$ give
+\[
+ |B_\gamma(e,r)|\le C\frac{(1+w)(w^{-1}+w^{-3/4})}{|r-R|}
+ \le C' d^{-3/4}.
+\]
+For $r\le R/2$ the fraction is $O(1/r)$, for $R/2<r<2R$ it is
+$O(1/|r-R|)$, and for $r\ge2R$ it is $O(r^{-3/4})$. Set
+$D_n(h)=\min(|h|,|h-K_n|,|h+K_n|)$. Eventually $|R_{\ell n}-2\pi K_n|\le3\pi$.
+For $D_n(h)\ge4$, both $|r_h|$ and $\big||r_h|-R_{\ell n}\big|$ are
+at least $2\pi D_n(h)-4\pi\ge D_n(h)$. Using reality and the trivial
+bound for the other samples gives
+\[
+ |\widehat u_n(r_h)|\le C''\max(4,D_n(h))^{-3/4}.
+\]
+Outside radius $M\ge4$ of the three centers $0,K_n,-K_n$ the sum of
+squares is therefore bounded by $3(C'')^2\sum_{|h|>M}|h|^{-3/2}$. Inside
+these neighborhoods each of the finitely many fixed or shifted samples
+tends to zero. Parseval now gives $\sum_\ell c_\ell^2=\|u_n\|_2^2\to0$.
+Finally a complex dependence implies one with the conjugate coefficients
+by conjugating at $\gamma'$ and multiplying by $-d_m$. Taking real and
+imaginary parts proves complex independence.
+
+\paragraph{The determinant.}
+Let $(D\mathbf b)_\gamma=d_m b_{\gamma'}$ and let $S$ be the block matrix
+in \eqref{eq:graph}. Thus $M=D^{-1}-S$ annihilates the incoming amplitudes.
+For $d_m=e^{\ii mt}$ put $(x,y,z)=(e^{-\ii m_a t},e^{-\ii m_b t},e^{-\ii m_c t})$.
+Then
+\begin{equation}\label{eq:det}
+ \det M=-1-(xyz)^2+2S_a S_b S_c xyz
+ -\sum_{\cyc} C_b C_c\bigl(x^2+(yz)^2\bigr)=-2e^{-\ii t}P(t),
+\end{equation}
+where $x,y,z$ cycle with $a,b,c$. The possible off-diagonal entries form a six-cycle:
+the two oriented cycles contribute $2S_a S_b S_c xyz$. All other terms
+use transpositions and fixed points. Group them by the set of sides
+transposed, using determinant $-1$ for each untouched vertex block.
+The empty and full sets give $-1$ and $-(xyz)^2$; side $a$ alone and its
+complement give $-C_b C_c x^2$ and $-C_b C_c(yz)^2$. The last equality
+uses $m_a+m_b+m_c=1$.
+
+Take translates $t_n\to\infty$ with $e^{\ii m t_n}\to p_m$ on each side.
+Equation~\eqref{eq:det} also holds in the translated limit: replace the
+phases by $p_m e^{\ii mx}$ and $e^{\ii t}$ by $(\prod_m p_m)e^{\ii x}$
+(the product counts the three positions). If $k$ basis indices cluster at
+$x_0$ relative to $t_n$, use $X_n=t_n+x_0$ above. The limiting matrix at
+$x_0$ has at least $k$ independent kernel vectors. Extend them to a
+constant basis and multiply the matrix on the right by this change of
+basis. Each determinant term now has at least $k$ factors vanishing at
+$x_0$. By the product rule all derivatives of orders below $k$ vanish
+there, also after removing the nonzero scalar factor in \eqref{eq:det}.
+Thus the limit of $P(t_n+x)$ has a zero of order at least $k$ at $x_0$.
+
+\subsection{The leading frequency of the difference}
+
+Let two spectra agree, so the normalized $R_j$ agree by
+Section~\ref{sec:density}. Suppose $P-P'$ is nonzero and collect equal
+frequencies. Its largest frequency $r$ is strictly below $1$. A nonzero
+constant is impossible by translating along $t_n=R_n$ and applying the
+preceding cluster result to one index. Otherwise choose
+$\pi<d<d'<\pi/r$.
+
+Let $b$ be the coefficient of $\cos(rt)$ in the difference. For every
+translated limit of the difference, the $2k$-th derivative divided by
+$b(-1)^k r^{2k}$ equals
+$\cos(rx+\phi)$ plus a remainder tending uniformly to zero in $C^1$ as
+$k\to\infty$, uniformly in all phases. This follows by bounding each
+lower term by $|b_i/b|(r_i/r)^{2k}$, with an additional factor $r_i$
+for its derivative. Therefore for some fixed $k$ all zeros
+of this derivative are simple and separated by at least $d'$. Indeed take
+disjoint intervals of radius less than $(\pi/r-d')/2$ around the cosine
+zeros. Outside them the cosine is bounded away from zero, and inside
+each the derivative has fixed sign and is bounded away from zero.
+
+Choose $N$ large enough that $(N-2k)d'>Nd$. There are arbitrarily late
+indices $j$ with $R_{j+N}-R_j\le Nd$; otherwise iteration contradicts
+\eqref{eq:density}. Translate both polynomials by such $R_j$ and take a
+subsequence on which all edge phases and the $N+1$ relative positions
+converge. The two limiting polynomials share the limiting zeros in
+$[0,Nd]$, counting repetitions by Section~\ref{sec:limit}. Thus their
+difference has at least $N+1$ zeros there with multiplicities. Repeated
+Rolle gives at least $N+1-2k$ zeros of its $2k$-th derivative, impossible
+by the spacing just proved. This gives the polynomial identity required
+for the triangle problem.
